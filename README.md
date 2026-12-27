@@ -1,0 +1,14 @@
+# Fretboard Lab
+
+A standalone, installable guitar theory practice app for iPhone and Mac. No account, microphone, subscriptions, or server required.
+
+## Practice
+Eight units: fretboard notes, intervals, chord construction, barre chords, CAGED, triads, scales and harmony. Daily mixed drills emphasize weaker skills, and missed questions remain in review until answered correctly twice. The atlas shows notes, intervals, chord tones and movable chord shapes.
+
+## Install
+Open the GitHub Pages URL in Safari on iPhone, then Share → Add to Home Screen. On supported macOS Safari use File → Add to Dock. Offline use is available after the first successful online load.
+
+Progress is saved locally to each browser/device. Use Progress → Export backup and Import backup to transfer it manually. No automatic cloud sync.
+
+## Development
+Static HTML, CSS and JavaScript, no dependency installation or build required. Serve the directory over HTTP locally, or enable GitHub Pages on the main branch root. For changes to cached assets, bump the cache name in sw.js.

@@ -1,0 +1,24 @@
+const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
+const nodes={app:{innerHTML:''},streak:{textContent:''}};
+const context=vm.createContext({assert,console,document:{getElementById:id=>nodes[id],querySelectorAll:()=>[],addEventListener:()=>{}},navigator:{},localStorage:{getItem:()=>null,setItem:()=>{}},scrollTo:()=>{}});
+vm.runInContext(fs.readFileSync('app.js','utf8'),context);
+vm.runInContext(`
+for(let shape of Object.keys(SHAPES))for(let root=0;root<12;root++){
+ let d=shapeAt(shape,root); let notes=new Set(d.frets.flatMap((f,i)=>f>=0?[mod(noteAt(i,f)-root)]:[]));assert.deepEqual([...notes].sort((a,b)=>a-b),[0,4,7]);
+}
+for(let unit of UNITS){
+ for(let i=0;i<250;i++){
+  let q=GEN[unit.id](); assert(q.id&&q.prompt&&q.explain); assert(!q.prompt.includes('undefined')); assert(!q.explain.includes('undefined'));
+  if(q.options){assert(q.options.includes(q.correct));assert.equal(new Set(q.options).size,q.options.length)}
+  if(q.shape){let d=q.shape;assert(d.frets.length===6);for(let [s,f] of d.frets.entries())if(f>=0)assert([0,3,4,7].includes(mod(noteAt(s,f)-d.root)));if(q.highlight!==undefined)assert.equal(q.correct,DEG[mod(noteAt(q.highlight,d.frets[q.highlight])-d.root)]);}
+  if(q.board?.tap){let valid=false;for(let s=0;s<6;s++)for(let f=0;f<=12;f++)if(q.board.tap==='chord'?q.board.allowed.includes(noteAt(s,f)):noteAt(s,f)===q.board.target&&(q.board.string===undefined||q.board.string===s))valid=true;assert(valid)}
+ }
+ begin('unit',unit.id);
+ for(let i=0;i<10;i++){let q=session.q;if(q.options)submit(q.correct);else{let matched=false;for(let s=0;s<6&&!matched;s++)for(let f=0;f<=12&&!matched;f++){if(q.board.tap==='chord'?q.board.allowed.includes(noteAt(s,f)):noteAt(s,f)===q.board.target&&(q.board.string===undefined||q.board.string===s)){submit(null,[s,f]);matched=true;}}}assert(session.last);advance()}
+ assert.equal(page,'result');assert.equal(session.score,10);assert(mastery(unit.id));
+}
+assert.equal(P.correct,80);assert.equal(P.attempts,80);
+let q=noteQuestion();mark(q,false);assert(P.review[q.id]);mark(q,true);assert(P.review[q.id]);mark(q,true);assert(!P.review[q.id]);assert(validBackup(P));
+for(let p of ['learn','practice','atlas','progress']){nav(p);assert(app.innerHTML.length>100)}
+console.log('PASS: 60 CAGED chord voicings, 2,000 generated questions, all 8 ten-question sessions, review and progress rendering.');
+`,context);
