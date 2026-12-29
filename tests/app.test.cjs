@@ -1,6 +1,7 @@
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
 const nodes={app:{innerHTML:''},streak:{textContent:''}};
 const context=vm.createContext({assert,console,document:{getElementById:id=>nodes[id],querySelectorAll:()=>[],addEventListener:()=>{}},navigator:{},localStorage:{getItem:()=>null,setItem:()=>{}},scrollTo:()=>{}});
+vm.runInContext(fs.readFileSync('lessons.js','utf8'),context);
 vm.runInContext(fs.readFileSync('app.js','utf8'),context);
 vm.runInContext(`
 for(let shape of Object.keys(SHAPES))for(let root=0;root<12;root++){
@@ -24,6 +25,26 @@ const before=P.attempts;
 page='unit';unitId='intervals';
 for(let i=0;i<4;i++){changeIntervalStep(i);assert(app.innerHTML.includes(INTERVAL_LESSONS[i]));assert(app.innerHTML.includes('Check your understanding'));intervalLearn.checks[i]=INTERVAL_CHECKS[i].a;render();assert(app.innerHTML.includes('Correct!'))}
 assert.equal(P.attempts,before);
+let lessonTotal=0,exampleTotal=0;
+for(let id of Object.keys(LESSONS)){
+ startGuided(id);assert.equal(page,'unit');
+ for(let i=0;i<LESSONS[id].length;i++){
+  const l=LESSONS[id][i];lessonTotal++;
+  changeGuidedStep(i);assert(app.innerHTML.includes(safe(l.title)));assert(app.innerHTML.includes('Try it on your guitar'));assert(l.check.opts.includes(l.check.a));
+  for(let j=0;j<l.examples.length;j++){
+   const e=l.examples[j];exampleTotal++;
+   guided.example=j;
+   for(let display of ['intervals','notes']){guided.display=display;render();assert(app.innerHTML.includes(safe(e.detail)));assert(!app.innerHTML.includes('undefined'))}
+   if(e.kind==='chord'){assert.equal(e.frets.length,6);assert(e.frets.some((f,s)=>f>=0&&noteAt(s,f)===e.root))}
+   if(e.kind==='map')for(let [s,f,n] of e.points)assert.equal(N[noteAt(s,f)],n);
+  }
+  saveLessonAnswer(id,i,l.check.a);render();assert(app.innerHTML.includes('Correct!'));
+ }
+ assert.equal(readCount(id),4);startGuided(id);assert.equal(guided.step,3);
+}
+assert.equal(lessonTotal,28);assert.equal(P.attempts,before);
+console.log('PASS: '+lessonTotal+' expanded lessons, '+exampleTotal+' worked examples, both diagram displays, saved lesson checks and resume position.');
+
 for(let stage of ['same','cross','note'])for(let i=0;i<200;i++){let q=intervalQuestion(stage);if(stage!=='note'){let [s,f]=q.board.anchor,[t,g]=q.board.mark;assert.equal(t,s+(stage==='cross'?1:0));assert(f>=0&&f<=12&&g>=0&&g<=12);assert.equal(DEG[mod(noteAt(t,g)-noteAt(s,f))],q.correct);assert(fretboard(q.board).includes('interval-anchor'));assert(intervalQuizDiagram(q.board,false).includes('>?</span>'));assert(intervalQuizDiagram(q.board,true).includes('>'+q.correct+'</span>'))}else{assert(!q.board);assert(q.hint)}}
 begin('unit','intervals');
 for(let i=0;i<10;i++){let q=session.q;if(i<8){assert(q.board.anchor);assert.equal(q.board.mark[0]-q.board.anchor[0],i<4?0:1)}else assert(!q.board);submit(q.correct);advance()}

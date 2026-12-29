@@ -128,3 +128,30 @@
 .interval-quiz-neck{margin:2px 0 12px;grid-template-columns:24px repeat(var(--pair-cols),minmax(0,1fr))}
 .interval-quiz-neck .pair-cell{height:58px}
 .interval-quiz-neck .neck-dot{width:30px;height:30px}
+
+/* Expanded learning path, worked examples and knowledge checks. */
+.unit-lesson-status{color:var(--muted);font-size:11px;font-weight:650;margin:2px 0 6px}
+.guide-goal{color:var(--muted);font-size:15px;margin:12px 0 6px}
+.guide-explanation p:last-child{margin-bottom:0}
+.guide-examples{display:flex;flex-wrap:wrap;gap:7px;margin:15px 0}
+.guide-examples button{background:#2c3636;color:#d6dfdb;border:1px solid #46524f;border-radius:10px;padding:10px 12px;min-height:43px;font-weight:650;font-size:14px;flex:1 1 auto}
+.guide-examples button.selected{background:#424c40;border-color:#a99470;color:#f5d09a}
+.guide-display{margin:12px 0 8px}
+.study-neck{margin:12px 0;grid-template-columns:23px repeat(var(--pair-cols),minmax(0,1fr))}
+.study-neck .pair-cell{height:43px}
+.study-neck .study-open{background:#273230;border-right:3px solid #e4d8c5}
+.study-neck .neck-dot{width:29px;height:29px}
+.guide-scale-line{grid-template-columns:repeat(7,minmax(0,1fr))}
+.guide-scale-line:has(>div:nth-child(5):last-child){grid-template-columns:repeat(5,minmax(0,1fr))}
+.guide-scale-line:has(>div:nth-child(6):last-child){grid-template-columns:repeat(6,minmax(0,1fr))}
+.guide-formula{font-size:17px;line-height:1.45;letter-spacing:0;margin-bottom:10px}
+.guide-table-wrap{overflow-x:auto;margin:14px 0 4px;border-radius:9px;border:1px solid var(--border)}
+.guide-table{width:100%;border-collapse:collapse;text-align:left;font-size:14px;line-height:1.4}
+.guide-table th{background:#303b37;color:var(--accent);font-size:12px}
+.guide-table td,.guide-table th{padding:10px 9px;border-bottom:1px solid var(--border)}
+.guide-table tr:last-child td{border-bottom:0}
+.guide-table td:first-child{font-weight:700}
+.guitar-task{background:#28352e;border-color:#435b48}
+.guitar-task h2{color:var(--green)}
+.guitar-task p{margin-top:10px;color:#d2ddd2}
+@media(max-width:400px){.guide-examples button{font-size:13px;padding:9px}.study-neck .neck-dot{width:26px;height:26px;font-size:11px}.guide-table td,.guide-table th{padding:8px 6px}.guide-table{font-size:13px}.guide-scale-line{gap:3px}}
