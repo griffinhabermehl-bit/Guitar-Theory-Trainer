@@ -3,8 +3,9 @@
 A standalone, installable guitar theory practice app for iPhone and Mac. No account, microphone, subscriptions, or server required.
 
 ## Practice
-Eight units: fretboard notes, intervals, chord construction, barre chords, CAGED, triads, scales and harmony. Daily mixed drills emphasize weaker skills, and missed questions remain in review until answered correctly twice. The atlas shows notes, intervals, chord tones and movable chord shapes.
+Eight units: fretboard notes, intervals, chord construction, barre chords, CAGED, triads, scales and harmony. Daily mixed drills emphasize weaker skills, and missed questions remain in review until answered correctly twice. Explore shows notes, intervals, chord tones and movable chord shapes.
 
+- **Custom quizzes:** select any of the eight units or individual lessons and set 5, 10, 20, or 30 multiple-choice questions. Results count toward existing progress and review.
 - **Lesson quizzes:** ten new questions for each of 32 lessons.
 - **Adaptive practice:** prioritizes your recent concept-level misses.
 - **Interval trainer:** mixed, same-string, cross-string, note naming, and tap-to-find-fret drills with interval filters.

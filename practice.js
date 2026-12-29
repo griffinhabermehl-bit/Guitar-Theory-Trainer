@@ -75,8 +75,8 @@ function lessonQuestion(key){
  if(id==='barre'){
   if(i<2){let str=i,fr=1+rand(range(12)),root=noteAt(str,fr);return v<.5?mc(key,'Which major chord does a '+['E','A'][i]+'-shape barre at fret '+fr+' make?',N[root]+' major',N.map(n=>n+' major'), 'The '+stringTitle(str)+' string at fret '+fr+' is '+N[root]+'.'):mc(key,'At which fret do you barre '+N[root]+' major using the '+['E','A'][i]+' shape?',fr,fretOptions(fr,1,12),'The root is on the '+stringTitle(str)+' string at fret '+fr+'.')}
   if(i===2)return chordShapeTone(key,rand(['E','A']),r,rand([true,false]));
-  let target=r,ef=mod(target-T[0]),af=mod(target-T[1]);ef=ef||12;af=af||12;let current=rand(range(13)),a=Math.abs(ef-current)<Math.abs(af-current)?'E shape, fret '+ef:'A shape, fret '+af;
-  return mc(key,'You are near fret '+current+'. Which barre shape for '+N[target]+' major is closest?',a,['E shape, fret '+ef,'A shape, fret '+af],'Compare the distance from fret '+current+' to frets '+ef+' and '+af+'.')
+  let target=r,ef=mod(target-T[0]),af=mod(target-T[1]);ef=ef||12;af=af||12;let current=rand(range(13)),a=Math.abs(ef-current)===Math.abs(af-current)?'Both are equally close':Math.abs(ef-current)<Math.abs(af-current)?'E shape, fret '+ef:'A shape, fret '+af;
+  return mc(key,'You are near fret '+current+'. Which barre shape for '+N[target]+' major is closest?',a,['E shape, fret '+ef,'A shape, fret '+af,'Both are equally close'],'Compare the distance from fret '+current+' to frets '+ef+' and '+af+'.')
  }
  if(id==='caged'){
   let name=rand(Object.keys(SHAPES)),d=shapeAt(name,r);
@@ -133,8 +133,8 @@ function findIntervalDiagram(board,answered,choices){
  return '<div class="locate-wide">'+html(0,12)+'</div><div class="locate-mobile">'+html(0,6)+html(7,12)+'</div>';
 }
 function fullIntervalFacts(){return '<div class="interval-reference">'+range(12).map(d=>'<div><strong>'+DEG[d]+'</strong><span>'+INTERVAL_NAMES[d]+'</span><b>'+d+' frets</b></div>').join('')+'</div>'}
-function sessionTitle(){if(session.kind==='lesson')return skillTitle(session.id)+' · Lesson quiz';if(session.kind==='trainer')return 'Interval trainer';if(session.kind==='spaced')return 'Spaced review';if(session.kind==='adaptive')return 'Adaptive practice';return UNITS.find(u=>u.id===session.q.unit).title}
-function resultActions(){return '<button class="primary" '+(session.kind==='spaced'?'data-page="practice"':'data-start="'+session.kind+'" '+(session.id?'data-id="'+safe(session.id)+'"':''))+'>'+(session.kind==='spaced'?'Back to practice':'Practice again')+'</button>'+(session.kind==='lesson'?'<button class="secondary" data-resume-lesson="'+safe(session.id)+'">Return to lesson</button>':session.kind==='trainer'?'<button class="secondary" data-page="trainer">Change interval drill</button>':'<button class="secondary" data-page="practice">Practice menu</button>')+'<button class="secondary" data-page="learn">Learning path</button>'}
+function sessionTitle(){if(session.kind==='custom')return 'Custom quiz · '+skillTitle(session.q.skill);if(session.kind==='lesson')return skillTitle(session.id)+' · Lesson quiz';if(session.kind==='trainer')return 'Interval trainer';if(session.kind==='spaced')return 'Spaced review';if(session.kind==='adaptive')return 'Adaptive practice';return UNITS.find(u=>u.id===session.q.unit).title}
+function resultActions(){return '<button class="primary" '+(session.kind==='spaced'?'data-page="practice"':'data-start="'+session.kind+'" '+(session.id?'data-id="'+safe(session.id)+'"':''))+'>'+(session.kind==='spaced'?'Back to practice':'Practice again')+'</button>'+(session.kind==='lesson'?'<button class="secondary" data-resume-lesson="'+safe(session.id)+'">Return to lesson</button>':session.kind==='custom'?'<button class="secondary" data-page="custom">Edit quiz settings</button>':session.kind==='trainer'?'<button class="secondary" data-page="trainer">Change interval drill</button>':'<button class="secondary" data-page="practice">Practice menu</button>')+'<button class="secondary" data-page="learn">Learning path</button>'}
 function resumeLesson(key){let [id,i]=key.split(':');startGuided(id);if(id==='intervals')changeIntervalStep(Number(i));else changeGuidedStep(Number(i))}
 function validPracticeData(d){
  for(const [k,r] of Object.entries(d.skillStats||{})){
@@ -142,4 +142,41 @@ function validPracticeData(d){
  }
  for(const [k,r] of Object.entries(d.intervalStats||{}))if(!/^([1-9]|10|11)$/.test(k)||!r||!Number.isSafeInteger(r.n)||r.n<1||!Number.isSafeInteger(r.c)||r.c<0||r.c>r.n||!Array.isArray(r.recent)||!r.recent.length||r.recent.length>10||r.recent.some(x=>typeof x!=='boolean'))return false;
  return true
+}
+
+// Custom quizzes use the same scored lesson question bank, with balanced topic coverage.
+const customQuiz={skills:new Set(),count:10,expanded:new Set()};
+function customKeys(){return skillKeys().filter(k=>customQuiz.skills.has(k))}
+function customPlan(){
+ const keys=customKeys(),count=customQuiz.count,plan=[];
+ if(!keys.length)return plan;
+ while(plan.length<count)plan.push(...shuffle(keys).slice(0,count-plan.length));
+ return plan;
+}
+function customPanel(){return '<div class="card practice-feature"><h2>Custom quiz</h2><p>Choose any combination of units or individual lessons and set the quiz length.</p><button class="primary" data-page="custom">Build a quiz</button></div>'}
+function customSelect(mode){customQuiz.skills=new Set(mode==='all'?skillKeys():[]);renderCustomQuiz();app.querySelector('[data-custom-select="'+mode+'"]')?.focus()}
+function customExpand(id){if(customQuiz.expanded.has(id))customQuiz.expanded.delete(id);else customQuiz.expanded.add(id);renderCustomQuiz();app.querySelector('[data-custom-expand="'+id+'"]')?.focus()}
+function customChange(el){
+ let attr=el.hasAttribute('data-custom-count')?'data-custom-count':el.hasAttribute('data-custom-unit')?'data-custom-unit':'data-custom-skill';
+ let key=el.getAttribute(attr);
+ if(attr==='data-custom-count'){if([5,10,20,30].includes(Number(el.value)))customQuiz.count=Number(el.value)}
+ else{
+ const keys=attr==='data-custom-unit'?skillKeys().filter(k=>skillUnit(k)===key):[key];
+ for(const k of keys){if(el.checked)customQuiz.skills.add(k);else customQuiz.skills.delete(k)}
+ }
+ renderCustomQuiz();
+ app.querySelector('['+attr+'="'+key+'"]')?.focus();
+}
+function renderCustomQuiz(){
+ const keys=customKeys();
+ app.innerHTML='<button class="back" data-page="practice">‹ Practice</button>'+header('Build a custom quiz','Pick the topics you want to practice. All questions are multiple choice and count toward your progress.','Custom practice')+'<div class="card custom-settings"><div class="feature-heading"><h2>Quiz length</h2><label class="custom-count"><span class="sr-only">Number of questions</span><select data-custom-count="">'+opts([5,10,20,30].map(n=>({value:n,label:n+' questions'})),customQuiz.count)+'</select></label></div></div><div class="custom-heading"><div><h2>Choose topics</h2><p class="board-caption" role="status">'+keys.length+' of 32 concepts selected</p></div><div class="custom-tools"><button class="secondary" data-custom-select="all">Select all</button><button class="secondary" data-custom-select="none">Clear</button></div></div><div class="custom-units">'+UNITS.map(u=>{
+ const group=skillKeys().filter(k=>skillUnit(k)===u.id),n=group.filter(k=>customQuiz.skills.has(k)).length,open=customQuiz.expanded.has(u.id);
+ return '<div class="card custom-unit'+(n?' is-selected':'')+'"><div class="custom-unit-top"><label class="custom-unit-check"><input type="checkbox" data-custom-unit="'+u.id+'" '+(n===4?'checked':'')+'><span class="unit-icon">'+u.icon+'</span><span><strong>'+safe(u.title)+'</strong><small>'+n+' / 4 concepts selected</small></span></label><button class="custom-expand" data-custom-expand="'+u.id+'" aria-expanded="'+open+'" aria-label="'+(open?'Hide':'Choose')+' lessons in '+safe(u.title)+'">'+(open?'−':'+')+'</button></div>'+(open?'<div class="custom-lessons">'+group.map(k=>'<label><input type="checkbox" data-custom-skill="'+k+'" '+(customQuiz.skills.has(k)?'checked':'')+'><span>'+safe(skillTitle(k))+'</span></label>').join('')+'</div>':'')+'</div>'
+ }).join('')+'</div><div class="card custom-footer"><div><strong>'+customQuiz.count+' questions · '+keys.length+' concepts</strong><p class="board-caption">'+(keys.length>customQuiz.count?'Each quiz samples a different mix; choose more questions to cover every selected concept.':keys.length?'Questions will be spread across your selected topics.':'Select at least one topic or lesson to begin.')+'</p></div><button class="primary" data-start="custom" '+(keys.length?'':'disabled')+'>Start custom quiz</button></div>';
+ for(const u of UNITS){const n=keys.filter(k=>skillUnit(k)===u.id).length;const input=app.querySelector?.('[data-custom-unit="'+u.id+'"]');if(input)input.indeterminate=n>0&&n<4}
+}
+function customResults(){
+ const stats={};
+ session.plan.forEach((k,i)=>{const u=skillUnit(k),s=stats[u]||{n:0,c:0};s.n++;s.c+=Number(session.answers[i]);stats[u]=s});
+ return '<div class="card custom-results"><h2>Results by topic</h2>'+UNITS.filter(u=>stats[u.id]).map(u=>{let s=stats[u.id];return '<div class="table-row"><strong>'+safe(u.title)+'</strong><span>'+s.c+' / '+s.n+' correct</span></div>'}).join('')+'</div>';
 }

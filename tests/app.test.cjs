@@ -21,7 +21,7 @@ for(let unit of UNITS){
 }
 assert.equal(P.correct,80);assert.equal(P.attempts,80);
 let q=noteQuestion();mark(q,false);assert(P.review[q.id]);mark(q,true);assert(P.review[q.id]);mark(q,true);assert(!P.review[q.id]);assert(validBackup(P));
-for(let p of ['learn','practice','atlas','progress']){nav(p);assert(app.innerHTML.length>100);assert.equal(app.className,'view-'+p)}
+for(let p of ['learn','practice','explore','progress']){nav(p);assert(app.innerHTML.length>100);assert.equal(app.className,'view-'+p)}
 const before=P.attempts;
 page='unit';unitId='intervals';
 for(let i=0;i<4;i++){changeIntervalStep(i);assert(app.innerHTML.includes(INTERVAL_LESSONS[i]));assert(app.innerHTML.includes('interval-layout'));assert(app.className.includes('interval-unit'));assert(app.innerHTML.includes('Check your understanding'));intervalLearn.checks[i]=INTERVAL_CHECKS[i].a;render();assert(app.innerHTML.includes('Correct!'))}
@@ -75,5 +75,22 @@ trainer.mode='find';trainer.focus='4';begin('trainer');assert(session.q.board.lo
 nav('trainer');assert(app.innerHTML.includes('Interval trainer'));nav('practice');assert(app.innerHTML.includes('Spaced review'));assert(app.innerHTML.includes('Adaptive practice'));assert(app.innerHTML.includes('Interval trainer'));
 assert(validBackup(P));P=oldP;
 console.log('PASS: 32 lesson quizzes, 320 scored questions, spaced repetition schedule, adaptive weighting and 880 interval trainer questions.');
+P=fresh();
+nav('custom');assert(app.innerHTML.includes('Build a custom quiz'));assert(app.innerHTML.includes('data-start="custom" disabled'));assert.equal(customPlan().length,0);
+customQuiz.skills=new Set(['intervals:1','chords:2','scales:2']);
+customQuiz.expanded.add('chords');customQuiz.count=20;nav('custom');
+assert(app.innerHTML.includes('3 of 32 concepts selected'));assert(app.innerHTML.includes('data-custom-skill="chords:2" checked'));
+const plan=customPlan();assert.equal(plan.length,20);assert.equal(new Set(plan).size,3);
+for(let k of customKeys())assert([6,7].includes(plan.filter(x=>x===k).length));
+for(let n of [5,10,20,30]){
+ customQuiz.count=n;begin('custom');assert.equal(session.total,n);
+ for(let i=0;i<n;i++){const q=session.q;assert(customQuiz.skills.has(q.skill));assert(q.options.includes(q.correct));const answer=i===0?q.options.find(a=>a!==q.correct):q.correct;submit(answer);advance()}
+ assert.equal(page,'result');assert.equal(session.score,n-1);assert(app.innerHTML.includes('Results by topic'));assert(app.innerHTML.includes('Edit quiz settings'));
+}
+assert.equal(P.attempts,65);assert.equal(P.correct,61);assert(validBackup(P));
+customQuiz.skills=new Set(skillKeys());customQuiz.count=30;assert.equal(new Set(customPlan()).size,30);
+nav('explore');assert(app.innerHTML.includes('Explore the fretboard'));assert(app.innerHTML.includes('CAGED shape'));
+console.log('PASS: custom selections, 5/10/20/30-question quizzes, balanced topics, scored progress and Explore navigation.');
+P=oldP;
 console.log('PASS: 60 CAGED chord voicings, 2,000 generated questions, all 8 ten-question sessions, review and progress rendering.');
 `,context);
