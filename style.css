@@ -252,3 +252,39 @@
  .view-learn>.unit-list .unit{min-height:95px}
 }
 @media(min-width:1450px){.shell{padding-inline:52px}.view-learn{grid-template-columns:minmax(0,1fr) 320px}}
+
+/* Lesson-level practice, adaptive learning, interval drills and spaced review. */
+.practice-grid{display:grid;grid-template-columns:1fr;gap:13px}
+.practice-feature{display:flex;flex-direction:column;gap:12px;margin:0}
+.practice-feature p{color:var(--muted);font-size:14px;margin:0}
+.practice-feature .primary{margin-top:auto}
+.feature-heading{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.spaced-card{border-color:#49664d;background:#27372e}
+.spaced-card .badge{color:#b9e7c5;background:#394d3e}
+.weak-list{display:grid;gap:6px}
+.weak-list>div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px}
+.weak-list b{color:var(--accent)}
+.lesson-quiz-card{background:#27382e;border-color:#47644c;display:flex;flex-direction:column;gap:14px}
+.lesson-quiz-card p{color:#c5d6c6;margin:7px 0 0;font-size:14px}
+.trainer-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0}
+.trainer-modes .trainer-selected{background:#424c40;color:#f4ca92;border-color:#b39c78}
+.interval-stats{margin-top:14px}
+.interval-stats>div{display:grid;grid-template-columns:34px minmax(100px,1.4fr) minmax(44px,1fr) 44px;gap:8px;align-items:center;padding:11px 0;border-bottom:1px solid var(--border);font-size:13px}
+.interval-stats>div:last-child{border:0}
+.interval-stats>div>b{color:var(--accent);font-size:16px}
+.interval-stats>div>span:last-child{text-align:right;color:var(--muted)}
+.locate-neck{margin:9px 0}
+.locate-neck .pair-cell{border-radius:0;padding:0;color:var(--accent);height:48px;min-width:0}
+.locate-neck .pair-cell:disabled{cursor:default}
+.locate-neck .locate-choice:hover,.locate-neck .locate-choice:focus-visible{background:#6a5438}
+.locate-candidate{font-weight:800;display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#534936;border:1px solid var(--accent);font-size:13px}
+.locate-wide{display:none}
+.view-trainer{max-width:850px}
+@media(min-width:960px){
+ .practice-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+ .view-practice>.practice-grid{grid-column:1/-1}
+ .lesson-quiz-card{flex-direction:row;align-items:center;justify-content:space-between}
+ .lesson-quiz-card .primary{width:auto;min-width:190px}
+ .trainer-modes{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(min-width:1250px){.locate-wide{display:block}.locate-mobile{display:none}}

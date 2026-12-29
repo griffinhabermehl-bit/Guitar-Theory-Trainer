@@ -2,6 +2,7 @@ const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/st
 const nodes={app:{innerHTML:''},streak:{textContent:''}};
 const context=vm.createContext({assert,console,document:{getElementById:id=>nodes[id],querySelectorAll:()=>[],addEventListener:()=>{}},navigator:{},localStorage:{getItem:()=>null,setItem:()=>{}},scrollTo:()=>{}});
 vm.runInContext(fs.readFileSync('lessons.js','utf8'),context);
+vm.runInContext(fs.readFileSync('practice.js','utf8'),context);
 vm.runInContext(fs.readFileSync('app.js','utf8'),context);
 vm.runInContext(`
 for(let shape of Object.keys(SHAPES))for(let root=0;root<12;root++){
@@ -50,5 +51,29 @@ begin('unit','intervals');
 for(let i=0;i<10;i++){let q=session.q;assert(app.innerHTML.includes('quiz-workspace'));assert(app.innerHTML.includes('quiz-interactions'));if(i<8){assert(app.className.includes('compact-quiz'));assert(q.board.anchor);assert.equal(q.board.mark[0]-q.board.anchor[0],i<4?0:1)}else assert(!q.board);submit(q.correct);advance()}
 assert.equal(session.score,10);
 console.log('PASS: all four lesson steps, 600 staged interval questions and ordered interval drill.');
+
+const oldP=P; P=fresh();
+for(const key of skillKeys()){
+ const unique=new Set();
+ for(let j=0;j<100;j++){const q=lessonQuestion(key);assert.equal(q.skill,key);assert.equal(q.unit,skillUnit(key));assert(q.options.includes(q.correct));assert(q.options.length>=2&&q.options.length<=4);assert.equal(new Set(q.options).size,q.options.length);assert(!JSON.stringify(q).includes('undefined'));unique.add(q.id)}
+ assert(unique.size>=10,key+' has only '+unique.size+' variants');
+ begin('lesson',key);assert.equal(session.total,10);
+ for(let j=0;j<10;j++){assert.equal(session.q.skill,key);submit(session.q.correct);advance()}
+ assert.equal(session.score,10);assert(session.seen.size>=9);assert.equal(skillRecord(key).n,10);assert.equal(skillRecord(key).stage,1);
+}
+assert.equal(P.attempts,320);assert.equal(dueSkills().length,0);assert(validBackup(P));
+P=fresh();
+const k='intervals:2',k2='chords:1',now='2026-12-28';
+updateSkill(k,true,now);assert.equal(skillRecord(k).due,'2026-12-29');updateSkill(k,true,now);assert.equal(skillRecord(k).due,'2026-12-29');
+updateSkill(k,true,'2026-12-29');assert.equal(skillRecord(k).due,'2027-01-01');updateSkill(k,true,'2026-12-29');assert.equal(skillRecord(k).due,'2027-01-01');
+updateSkill(k,false,'2026-12-29');assert.equal(skillRecord(k).stage,0);assert(dueSkills('2026-12-29').includes(k));updateSkill(k,true,'2026-12-29');assert.equal(skillRecord(k).due,'2026-12-30');
+updateSkill(k2,false,today());assert(practicePlan('adaptive').filter(x=>[k,k2].includes(x)).length>=7);assert(practicePlan('spaced').includes(k2));begin('spaced');assert(session.total>=1);while(page==='quiz'){submit(session.q.correct);advance()}assert.equal(dueSkills().includes(k2),false);
+for(const mode of ['same','cross','note','find'])for(let d=1;d<12;d++)for(let i=0;i<20;i++){
+ let q=trainerQuestion(mode,d);assert(q.options.includes(q.correct));assert.equal(q.intervalDelta,d);if(q.board){const [s,f]=q.board.anchor,[t,g]=q.board.mark;assert(f>=0&&f<=12&&g>=0&&g<=12);assert.equal(mod(noteAt(t,g)-noteAt(s,f)),d);if(mode==='find'){assert.equal(q.correct,String(g));assert(findIntervalDiagram(q.board,false,q.options).includes('data-answer='))}}
+}
+trainer.mode='find';trainer.focus='4';begin('trainer');assert(session.q.board.locate);assert.equal(session.q.intervalDelta,4);for(let i=0;i<10;i++){submit(session.q.correct);advance()}assert.equal(P.intervalStats[4].n,10);
+nav('trainer');assert(app.innerHTML.includes('Interval trainer'));nav('practice');assert(app.innerHTML.includes('Spaced review'));assert(app.innerHTML.includes('Adaptive practice'));assert(app.innerHTML.includes('Interval trainer'));
+assert(validBackup(P));P=oldP;
+console.log('PASS: 32 lesson quizzes, 320 scored questions, spaced repetition schedule, adaptive weighting and 880 interval trainer questions.');
 console.log('PASS: 60 CAGED chord voicings, 2,000 generated questions, all 8 ten-question sessions, review and progress rendering.');
 `,context);
