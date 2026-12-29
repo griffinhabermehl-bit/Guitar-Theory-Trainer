@@ -20,17 +20,17 @@ for(let unit of UNITS){
 }
 assert.equal(P.correct,80);assert.equal(P.attempts,80);
 let q=noteQuestion();mark(q,false);assert(P.review[q.id]);mark(q,true);assert(P.review[q.id]);mark(q,true);assert(!P.review[q.id]);assert(validBackup(P));
-for(let p of ['learn','practice','atlas','progress']){nav(p);assert(app.innerHTML.length>100)}
+for(let p of ['learn','practice','atlas','progress']){nav(p);assert(app.innerHTML.length>100);assert.equal(app.className,'view-'+p)}
 const before=P.attempts;
 page='unit';unitId='intervals';
-for(let i=0;i<4;i++){changeIntervalStep(i);assert(app.innerHTML.includes(INTERVAL_LESSONS[i]));assert(app.innerHTML.includes('Check your understanding'));intervalLearn.checks[i]=INTERVAL_CHECKS[i].a;render();assert(app.innerHTML.includes('Correct!'))}
+for(let i=0;i<4;i++){changeIntervalStep(i);assert(app.innerHTML.includes(INTERVAL_LESSONS[i]));assert(app.innerHTML.includes('interval-layout'));assert(app.className.includes('interval-unit'));assert(app.innerHTML.includes('Check your understanding'));intervalLearn.checks[i]=INTERVAL_CHECKS[i].a;render();assert(app.innerHTML.includes('Correct!'))}
 assert.equal(P.attempts,before);
 let lessonTotal=0,exampleTotal=0;
 for(let id of Object.keys(LESSONS)){
  startGuided(id);assert.equal(page,'unit');
  for(let i=0;i<LESSONS[id].length;i++){
   const l=LESSONS[id][i];lessonTotal++;
-  changeGuidedStep(i);assert(app.innerHTML.includes(safe(l.title)));assert(app.innerHTML.includes('Try it on your guitar'));assert(l.check.opts.includes(l.check.a));
+  changeGuidedStep(i);assert(app.innerHTML.includes(safe(l.title)));assert(app.innerHTML.includes('guided-layout'));assert(app.innerHTML.includes('guide-worked'));assert(app.className.includes('guided-unit'));assert(app.innerHTML.includes('Try it on your guitar'));assert(l.check.opts.includes(l.check.a));
   for(let j=0;j<l.examples.length;j++){
    const e=l.examples[j];exampleTotal++;
    guided.example=j;
@@ -47,7 +47,7 @@ console.log('PASS: '+lessonTotal+' expanded lessons, '+exampleTotal+' worked exa
 
 for(let stage of ['same','cross','note'])for(let i=0;i<200;i++){let q=intervalQuestion(stage);if(stage!=='note'){let [s,f]=q.board.anchor,[t,g]=q.board.mark;assert.equal(t,s+(stage==='cross'?1:0));assert(f>=0&&f<=12&&g>=0&&g<=12);assert.equal(DEG[mod(noteAt(t,g)-noteAt(s,f))],q.correct);assert(fretboard(q.board).includes('interval-anchor'));assert(intervalQuizDiagram(q.board,false).includes('>?</span>'));assert(intervalQuizDiagram(q.board,true).includes('>'+q.correct+'</span>'))}else{assert(!q.board);assert(q.hint)}}
 begin('unit','intervals');
-for(let i=0;i<10;i++){let q=session.q;if(i<8){assert(q.board.anchor);assert.equal(q.board.mark[0]-q.board.anchor[0],i<4?0:1)}else assert(!q.board);submit(q.correct);advance()}
+for(let i=0;i<10;i++){let q=session.q;assert(app.innerHTML.includes('quiz-workspace'));assert(app.innerHTML.includes('quiz-interactions'));if(i<8){assert(app.className.includes('compact-quiz'));assert(q.board.anchor);assert.equal(q.board.mark[0]-q.board.anchor[0],i<4?0:1)}else assert(!q.board);submit(q.correct);advance()}
 assert.equal(session.score,10);
 console.log('PASS: all four lesson steps, 600 staged interval questions and ordered interval drill.');
 console.log('PASS: 60 CAGED chord voicings, 2,000 generated questions, all 8 ten-question sessions, review and progress rendering.');

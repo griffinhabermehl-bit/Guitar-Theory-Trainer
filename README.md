@@ -5,6 +5,9 @@ A standalone, installable guitar theory practice app for iPhone and Mac. No acco
 ## Practice
 Eight units: fretboard notes, intervals, chord construction, barre chords, CAGED, triads, scales and harmony. Daily mixed drills emphasize weaker skills, and missed questions remain in review until answered correctly twice. The atlas shows notes, intervals, chord tones and movable chord shapes.
 
+## Device layouts
+The same URL automatically switches between touch-friendly phone navigation and a desktop sidebar with wider fretboards and side-by-side lessons. No separate installation or URL is needed.
+
 ## Install
 Open the GitHub Pages URL in Safari on iPhone, then Share → Add to Home Screen. On supported macOS Safari use File → Add to Dock. Offline use is available after the first successful online load.
 

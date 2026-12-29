@@ -155,3 +155,100 @@
 .guitar-task h2{color:var(--green)}
 .guitar-task p{margin-top:10px;color:#d2ddd2}
 @media(max-width:400px){.guide-examples button{font-size:13px;padding:9px}.study-neck .neck-dot{width:26px;height:26px;font-size:11px}.guide-table td,.guide-table th{padding:8px 6px}.guide-table{font-size:13px}.guide-scale-line{gap:3px}}
+
+/* One app, two device layouts. The wider screen gets a persistent sidebar
+   and a workspace with lessons and their diagrams visible together. */
+#nav .desktop-brand,.step-title,.desktop-explanation{display:none}
+.guide-worked,.guide-explanation,.guitar-task,.lesson-check,.interval-main,.interval-side,.quiz-visual,.quiz-interactions{min-width:0}
+@media(max-width:959px){
+ .shell{max-width:780px}
+ .lesson-steps button,.guide-examples button,.segmented button{min-height:44px}
+ .small-chip-row button{min-height:44px}
+ .choice{min-height:52px}
+ .lesson-actions{padding-bottom:5px}
+}
+@media(min-width:960px){
+ :root{--sidebar-width:218px}
+ body{background:#14191b}
+ .shell{max-width:1500px;margin-left:var(--sidebar-width);margin-right:auto;padding:26px 36px 56px}
+ header{height:36px;margin-bottom:25px;justify-content:flex-end}
+ header .brand{display:none}
+ .header-streak{padding:7px 14px;border:1px solid #4f4533;background:#2c2b23;border-radius:24px;font-size:13px}
+ #nav{position:fixed;inset:0 auto 0 0;width:var(--sidebar-width);padding:30px 16px;display:flex;flex-direction:column;gap:36px;background:#1b2223;border-top:0;border-right:1px solid #343e40;backdrop-filter:none}
+ #nav .desktop-brand{display:flex;align-items:center;justify-content:flex-start;text-align:left;gap:8px;padding:0 0 0 5px;background:none;font-size:19px;letter-spacing:-.8px;color:var(--text);border-radius:0;flex:none;white-space:nowrap}
+ #nav .desktop-brand.active{background:none}
+ #nav .desktop-brand .mark{width:33px;height:33px;flex:none;display:flex;gap:3px}
+ #nav .desktop-brand>span:last-child{font-size:19px;display:inline;font-weight:750}
+ #nav .desktop-brand .brand-accent{display:inline;font-size:inherit}
+ #nav .nav-inner{margin:0;display:flex;flex-direction:column;gap:8px;max-width:none}
+ #nav .nav-inner button{display:flex;align-items:center;text-align:left;gap:13px;padding:13px 15px;min-height:50px;font-size:15px;border-radius:10px;flex:none}
+ #nav .nav-inner button span{font-size:23px;width:25px;text-align:center}
+ #nav .nav-inner button.active{background:#3b4033;box-shadow:inset 3px 0 0 var(--accent)}
+ #nav .nav-inner button:not(.active):hover{background:#283333}
+ h1{font-size:40px;line-height:1.12}
+ .card{padding:22px}
+ .unit{min-height:112px;padding:17px;gap:14px}
+ .unit-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+ .unit-meta h3{font-size:17px}
+ .unit-meta p{font-size:13px}
+ .unit-lesson-status{font-size:12px}
+ .unit .badge{padding:4px 7px;font-size:11px}
+ .back{margin-bottom:13px}
+ .lesson-progress{margin-bottom:8px}
+ .lesson-steps{gap:9px;margin:20px 0 22px}
+ .lesson-steps button{min-height:60px;display:flex;align-items:center;justify-content:flex-start;text-align:left;gap:9px;padding:10px 12px;line-height:1.25}
+ .step-number{font-size:16px;flex:none}
+ .step-title{display:block;font-size:13px;font-weight:650}
+ .lesson-actions{display:flex;flex-direction:row;align-items:center;gap:12px;margin-top:18px}
+ .lesson-actions .primary{flex:1;min-width:0}
+ .lesson-actions .secondary{flex:none;min-height:50px}
+ .view-quiz{max-width:1050px;margin:0 auto}
+ .quiz-top{margin-bottom:22px}
+ .quiz-workspace .quiz-visual{margin-top:18px}
+ .choice{min-height:55px}
+ .view-result{max-width:760px;margin:0 auto}
+ .view-atlas .neck-wide{display:block}
+ .view-atlas .neck-mobile{display:none}
+ .neck-dot{width:31px;height:31px;font-size:13px}
+ .neck-fret,.neck-string{height:53px}
+ .desktop-explanation{display:inline}
+ .mobile-explanation{display:none}
+ .view-progress{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .view-progress> :is(.kicker,h1,.intro,.stats,.section-title,.card:last-child){grid-column:1/-1}
+ .view-progress>.card{margin:0}
+ .view-progress .intro{margin-bottom:8px}
+ .view-progress .stats{margin:0}
+ .view-progress .section-title{margin:10px 0 0}
+}
+@media(min-width:1160px){
+ .shell{padding-inline:40px}
+ .view-learn{display:grid;grid-template-columns:minmax(0,1fr) minmax(244px,300px);column-gap:24px;align-items:start}
+ .view-learn>.kicker,.view-learn>h1,.view-learn>.intro{grid-column:1/-1}
+ .view-learn>.intro{margin-bottom:17px}
+ .view-learn>.section-title{grid-column:1;grid-row:4;margin-top:5px}
+ .view-learn>.unit-list{grid-column:1;grid-row:5/8}
+ .view-learn>.hero{grid-column:2;grid-row:4/6;margin:5px 0 0;padding:22px}
+ .view-learn>.board-caption{grid-column:2;grid-row:6;margin:10px 2px 0}
+ .guided-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);column-gap:20px;row-gap:14px;align-items:start}
+ .guided-layout>.card{margin:0}
+ .guide-explanation{grid-column:1;grid-row:1}
+ .guide-worked{grid-column:2;grid-row:1/4;align-self:start}
+ .guided-layout>.guitar-task{grid-column:1;grid-row:2}
+ .guided-layout>.lesson-check{grid-column:1;grid-row:3}
+ .guided-layout .chord-visual{max-width:370px}
+ .interval-layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.85fr);gap:20px;align-items:start}
+ .interval-main>.card:first-child,.interval-side>.card:first-child{margin-top:0}
+ .interval-main>.card:last-child,.interval-side>.card:last-child{margin-bottom:0}
+ .compact-quiz .quiz-workspace{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:23px;align-items:start}
+ .compact-quiz .quiz-workspace>.quiz-visual{margin-top:15px}
+ .compact-quiz .quiz-interactions>.choices:first-child{margin-top:15px}
+ .view-practice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px;align-items:stretch}
+ .view-practice> :is(.kicker,h1,.intro,h2,.unit-list){grid-column:1/-1}
+ .view-practice>.hero,.view-practice>.card{margin:0 0 10px}
+ .view-practice>.hero{display:flex;flex-direction:column;justify-content:space-between}
+}
+@media(min-width:1160px) and (max-width:1239px){
+ .view-learn>.unit-list{grid-template-columns:1fr}
+ .view-learn>.unit-list .unit{min-height:95px}
+}
+@media(min-width:1450px){.shell{padding-inline:52px}.view-learn{grid-template-columns:minmax(0,1fr) 320px}}
