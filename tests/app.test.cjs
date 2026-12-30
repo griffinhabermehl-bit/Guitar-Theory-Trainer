@@ -71,7 +71,7 @@ updateSkill(k2,false,today());assert(practicePlan('adaptive').filter(x=>[k,k2].i
 for(const mode of ['same','cross','note','find'])for(let d=1;d<12;d++)for(let i=0;i<20;i++){
  let q=trainerQuestion(mode,d);assert(q.options.includes(q.correct));assert.equal(q.intervalDelta,d);if(q.board){const [s,f]=q.board.anchor,[t,g]=q.board.mark;assert(f>=0&&f<=12&&g>=0&&g<=12);assert.equal(mod(noteAt(t,g)-noteAt(s,f)),d);if(mode==='find'){assert.equal(q.correct,String(g));assert(findIntervalDiagram(q.board,false,q.options).includes('data-answer='))}}
 }
-trainer.mode='find';trainer.focus='4';begin('trainer');assert(session.q.board.locate);assert.equal(session.q.intervalDelta,4);for(let i=0;i<10;i++){submit(session.q.correct);advance()}assert.equal(P.intervalStats[4].n,10);
+const priorMajorThird=P.intervalStats?.[4]?.n||0;trainer.mode='find';trainer.focus='4';begin('trainer');assert(session.q.board.locate);assert.equal(session.q.intervalDelta,4);for(let i=0;i<10;i++){submit(session.q.correct);advance()}assert.equal(P.intervalStats[4].n,priorMajorThird+10);
 nav('trainer');assert(app.innerHTML.includes('Interval trainer'));nav('practice');assert(app.innerHTML.includes('Spaced review'));assert(app.innerHTML.includes('Adaptive practice'));assert(app.innerHTML.includes('Interval trainer'));
 assert(validBackup(P));P=oldP;
 console.log('PASS: 32 lesson quizzes, 320 scored questions, spaced repetition schedule, adaptive weighting and 880 interval trainer questions.');
@@ -92,5 +92,16 @@ customQuiz.skills=new Set(skillKeys());customQuiz.count=30;assert.equal(new Set(
 nav('explore');assert(app.innerHTML.includes('Explore the fretboard'));assert(app.innerHTML.includes('CAGED shape'));
 console.log('PASS: custom selections, 5/10/20/30-question quizzes, balanced topics, scored progress and Explore navigation.');
 P=oldP;
+for(let root=0;root<12;root++)for(const name of ['Minor pentatonic','Major pentatonic'])for(let pos=0;pos<5;pos++){
+ const box=pentBox(root,name,pos);assert.equal(box.length,12);
+ for(const p of box){assert(SCALES[name].includes(p.d));assert.equal(p.d,mod(noteAt(p.s,p.f)-root));assert(p.f>=0)}
+ for(let j=1;j<box.length;j++){const x=box[j-1],y=box[j];assert([40,45,50,55,59,64][x.s]+x.f<[40,45,50,55,59,64][y.s]+y.f)}
+}
+assert.deepEqual(pentBox(9,'Minor pentatonic',0).map(p=>p.f),[5,8,5,7,5,7,5,7,5,8,5,8]);
+startGuided('scales');changeGuidedStep(2);assert(app.innerHTML.includes('Ascending'));
+for(let pos=0;pos<5;pos++)for(const dir of ['up','down']){pentLearn.position=pos;pentLearn.direction=dir;for(let j=0;j<12;j++){pentLearn.step=j;render();assert(app.innerHTML.includes('Note '+(j+1)+' / 12'));assert(app.innerHTML.includes('pent-current'));assert(!app.innerHTML.includes('undefined'))}}
+for(const label of ['intervals','notes','frets']){pentLearn.display=label;render();assert(app.innerHTML.includes('pent-current'))}
+for(let j=0;j<600;j++){let q=pentatonicQuestion('scales:2');assert.equal(q.skill,'scales:2');assert(q.options.includes(q.correct));assert.equal(new Set(q.options).size,q.options.length);assert(!JSON.stringify(q).includes('undefined'))}
+console.log('PASS: 120 five-position scale maps, ascending and descending note walkthroughs, all display modes and 600 pentatonic quiz questions.');
 console.log('PASS: 60 CAGED chord voicings, 2,000 generated questions, all 8 ten-question sessions, review and progress rendering.');
 `,context);

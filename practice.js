@@ -93,6 +93,7 @@ function lessonQuestion(key){
   return mc(key,'Which note is shared by '+N[r]+' major and '+N[mod(r+offset)]+' major?',N[common],N,'The chords are '+a.map(x=>N[x]).join(' · ')+' and '+b.map(x=>N[x]).join(' · ')+'. The common note is '+N[common]+'.')
  }
  if(id==='scales'){
+  if(i===2&&v<.65)return pentatonicQuestion(key);
   const name=rand([['Major'],['Major','Natural minor'],['Major pentatonic','Minor pentatonic','Blues'],['Dorian','Mixolydian']][i]),sc=SCALES[name],d=rand(sc);
   if(v<.25)return mc(key,'What is the formula for '+name.toLowerCase()+'?',form(sc),Object.values(SCALES).map(form),name+' = '+form(sc)+'.');
   if(v<.6)return mc(key,'Which note is the '+DEG[d]+' of '+N[r]+' '+name.toLowerCase()+'?',N[mod(r+d)],N,'The formula is '+form(sc)+'. Move '+d+' semitones from '+N[r]+'.');
@@ -179,4 +180,25 @@ function customResults(){
  const stats={};
  session.plan.forEach((k,i)=>{const u=skillUnit(k),s=stats[u]||{n:0,c:0};s.n++;s.c+=Number(session.answers[i]);stats[u]=s});
  return '<div class="card custom-results"><h2>Results by topic</h2>'+UNITS.filter(u=>stats[u.id]).map(u=>{let s=stats[u.id];return '<div class="table-row"><strong>'+safe(u.title)+'</strong><span>'+s.c+' / '+s.n+' correct</span></div>'}).join('')+'</div>';
+}
+
+// Mix interval formulas, sequence direction, fret locations and chord-tone questions.
+function pentatonicQuestion(key){
+ const name=rand(['Minor pentatonic','Major pentatonic']),formula=SCALES[name],root=rand(range(12)),mode=rand(['next','previous','distance','step','fret','chord']);
+ const d=rand(formula),i=formula.indexOf(d),scaleName=N[root]+' '+name.toLowerCase(),degrees=formula.map(x=>DEG[x]);
+ if(mode==='next'||mode==='previous'){
+  const up=mode==='next',other=formula[(i+(up?1:4))%5],word=up?'ascending':'descending';
+  return mc(key,'When '+word+' '+name.toLowerCase()+', which interval do you play next after '+DEG[d]+'?',DEG[other],degrees,'The interval sequence is '+form(formula)+'. '+(up?'Ascending':'Descending')+' from '+DEG[d]+' gives '+DEG[other]+'.');
+ }
+ if(mode==='distance')return mc(key,'How many semitones from the root is '+DEG[d]+' in '+scaleName+'?',d,range(12),DEG[d]+' = '+d+' semitones from the root.');
+ if(mode==='step'){
+  const next=formula[(i+1)%5],gap=mod(next-d);
+  return mc(key,'How many frets higher on one string is the next note after '+DEG[d]+' in '+name.toLowerCase()+'?',gap,[1,2,3,4],DEG[d]+' to '+DEG[next]+' is '+gap+' semitones (frets).');
+ }
+ if(mode==='fret'){
+  const p=rand(pentBox(root,name,0));
+  return mc(key,'What interval of '+scaleName+' is on the '+stringTitle(p.s)+' string at fret '+p.f+'?',DEG[p.d],degrees,N[noteAt(p.s,p.f)]+' is '+DEG[p.d]+' of '+N[root]+', '+p.d+' semitones from the root.',p.f<=12?{board:{mark:[p.s,p.f],root}}:{});
+ }
+ const chord=[0,name==='Minor pentatonic'?3:4,7],extra=rand(formula.filter(x=>!chord.includes(x)));
+ return mc(key,'Which interval of '+scaleName+' is not part of its tonic triad?',DEG[extra],[...chord,extra].map(x=>DEG[x]),'The tonic chord is '+form(chord)+'. '+DEG[extra]+' is an added scale tone.');
 }

@@ -315,3 +315,20 @@
 .custom-results h2{margin-bottom:8px}
 .custom-results .table-row{font-size:14px}
 @media(min-width:760px){.custom-units{grid-template-columns:repeat(2,minmax(0,1fr))}.custom-footer{flex-direction:row;align-items:center;justify-content:space-between}.custom-footer .primary{width:auto;min-width:200px}}
+
+/* Pentatonic practice: formula, position, and a guided step-by-step walk. */
+.pent-heading{margin:12px 0 8px}
+.pent-sequence{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin:12px 0}
+.pent-degree{position:relative;min-width:0;text-align:center;background:#303a3a;border:1px solid #414c4b;border-radius:10px;padding:8px 1px}
+.pent-degree.chord-degree{background:#424b37;border-color:#726c4e;color:var(--accent)}
+.pent-degree strong,.pent-degree span:not(.pent-spacing),.pent-degree small{display:block}
+.pent-degree strong{font-size:18px}.pent-degree span{font-size:13px}.pent-degree small{font-size:11px;color:var(--muted)}
+.pent-spacing{position:absolute;left:-8px;top:-10px;background:var(--panel);color:var(--muted);font-size:10px;padding:0 2px;border-radius:3px}
+.pent-controls{margin-top:20px}.pent-controls .segmented{margin:8px 0}
+.study-neck .pent-current{outline:3px solid #f8f0df;outline-offset:2px;z-index:2;box-shadow:0 0 8px #eab87b88}
+.pent-step{display:flex;justify-content:space-between;gap:10px;border:1px solid var(--border);background:#28362e;border-radius:12px;padding:12px;margin:10px 0}
+.pent-step small,.pent-step strong{display:block}.pent-step small{font-size:12px;color:var(--muted)}.pent-step strong{font-size:19px;color:var(--accent)}
+.pent-step>div:last-child{text-align:right}.pent-steps{display:grid;grid-template-columns:1fr 1.3fr;gap:8px}
+.pent-steps .secondary:disabled{opacity:.4}.pent-chord{padding-top:14px;margin-top:14px;border-top:1px solid var(--border)}
+.pent-chord p{margin-top:6px}
+@media(max-width:375px){.pent-sequence{gap:4px}.pent-degree strong{font-size:16px}.pent-degree small{font-size:10px}.pent-spacing{left:-6px}}
