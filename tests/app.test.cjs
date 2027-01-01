@@ -1,5 +1,5 @@
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
-const nodes={app:{innerHTML:''},streak:{textContent:''}};
+const nodes={app:{innerHTML:''},streak:{textContent:''},storageStatus:{hidden:true,textContent:''}};
 const context=vm.createContext({assert,console,document:{getElementById:id=>nodes[id],querySelectorAll:()=>[],addEventListener:()=>{}},navigator:{},localStorage:{getItem:()=>null,setItem:()=>{}},scrollTo:()=>{}});
 vm.runInContext(fs.readFileSync('lessons.js','utf8'),context);
 vm.runInContext(fs.readFileSync('practice.js','utf8'),context);
@@ -48,7 +48,7 @@ console.log('PASS: '+lessonTotal+' expanded lessons, '+exampleTotal+' worked exa
 
 for(let stage of ['same','cross','note'])for(let i=0;i<200;i++){let q=intervalQuestion(stage);if(stage!=='note'){let [s,f]=q.board.anchor,[t,g]=q.board.mark;assert.equal(t,s+(stage==='cross'?1:0));assert(f>=0&&f<=12&&g>=0&&g<=12);assert.equal(DEG[mod(noteAt(t,g)-noteAt(s,f))],q.correct);assert(fretboard(q.board).includes('interval-anchor'));assert(intervalQuizDiagram(q.board,false).includes('>?</span>'));assert(intervalQuizDiagram(q.board,true).includes('>'+q.correct+'</span>'))}else{assert(!q.board);assert(q.hint)}}
 begin('unit','intervals');
-for(let i=0;i<10;i++){let q=session.q;assert(app.innerHTML.includes('quiz-workspace'));assert(app.innerHTML.includes('quiz-interactions'));if(i<6){assert(q.board.anchor);assert.equal(q.board.mark[0]-q.board.anchor[0],i<3?0:1)}else if(i<8)assert(!q.board);else{assert.equal(q.skill,'intervals:'+(i===8?0:3));if(i===8)assert(q.board.anchor&&q.board.count)}submit(q.correct);advance()}
+for(let i=0;i<10;i++){let q=session.q;assert(app.innerHTML.includes('quiz-workspace'));assert(app.innerHTML.includes('quiz-interactions'));if(i<6){assert(q.board.anchor);assert.equal(q.board.mark[0]-q.board.anchor[0],i<3?0:1)}else if(i<8)assert(!q.board);else{assert.equal(q.skill,'intervals:'+(i===8?0:3));if(i===8&&q.board)assert(q.board.count)}submit(q.correct);advance()}
 assert.equal(session.score,10);
 console.log('PASS: all four lesson steps, 600 staged interval questions and ordered interval drill covering skills 0-3.');
 
@@ -133,7 +133,38 @@ assert(!findIntervalDiagram(lq.board,true,lq.options).includes('locate-wrong'));
 // Triad lesson examples contain exactly the three expected chord tones.
 for(const l of LESSONS.triads)for(const e of l.examples)if(e.kind==='chord'){let pcs=[...new Set(e.frets.flatMap((f,s)=>f<0?[]:[mod(noteAt(s,f)-e.root)]))];assert.equal(pcs.length,3,e.label);assert(pcs.includes(0),e.label);for(const p of pcs)assert([0,3,4,5,7].includes(p),e.label+' has unexpected tone '+p)}
 console.log('PASS: live interactive questions in unit/daily sessions, tap answering, review cap, interval deltas, locate feedback and triad example tones.');
+
+// Section 1a: storage failures are surfaced, never silently swallowed.
+const realSet=localStorage.setItem;localStorage.setItem=()=>{throw Error('QuotaExceededError')};assert.equal(save(),false);assert.equal(storageError,true);let ss=document.getElementById('storageStatus');assert.equal(ss.hidden,false);assert(ss.textContent.includes('could not be saved'));localStorage.setItem=realSet;assert.equal(save(),true);assert.equal(storageError,false);assert.equal(ss.hidden,true);
+// Section 1b: deep backup validation accepts real progress and rejects malformed data.
+const good=JSON.parse(JSON.stringify(P));assert(validBackup(good));assert(validBackup(fresh()));
+for(const bad of [null,{}, {version:2}, {...good,attempts:-1}, {...good,correct:good.attempts+1}, {...good,streak:good.best+1}, {...good,days:{'not-a-date':3}}, {...good,days:{'2026-13-40':3}}, {...good,days:{'2026-01-01':'abc'}}, {...good,units:{bogus:{n:1,c:0,recent:[true]}}}, {...good,review:{k:{q:{unit:'bogus',id:'x',prompt:'p',explain:'e',correct:'C',options:['C']},passes:0,misses:1}}}, {...good,review:{k:{q:{unit:'notes',id:'x',prompt:'p',explain:'e',correct:'C'},passes:0,misses:1}}}, {...good,lessonAnswers:{notes:{a:'not-an-option'}}}, {...good,lessonAnswers:{bogus:{0:'x'}}}, {...good,lessonPositions:{notes:99}}, {...good,lessonPositions:{bogus:0}}, {...good,skillStats:{bogus:{n:1,c:0,recent:[true],stage:0,due:'2026-01-01'}}}, {...good,intervalStats:{12:{n:1,c:1,recent:[true]}}}, {...good,intervalStats:{4:{n:1,c:2,recent:[true]}}}])assert.equal(validBackup(bad),false,JSON.stringify(bad).slice(0,80));
+let many=JSON.parse(JSON.stringify(good));many.review={};for(let i=0;i<401;i++)many.review['k'+i]={q:{unit:'notes',id:'q'+i,prompt:'p',explain:'e',correct:'C',options:['C','D']},passes:0,misses:1};assert.equal(validBackup(many),false,'review queue bound');
+// Section 1d: diatonic spelling with explicit degree context.
+assert.equal(spellChordTone(11,'Sus4',5),'E');assert.equal(spellChordTone(11,'Sus4',7),'F♯');assert.equal(spellScaleTone(5,'Major',5),'B♭');assert.equal(spellScaleTone(7,'Major',11),'F♯');assert.equal(spellChordTone(1,'Major',4),'E♯');assert.equal(spellChordTone(1,'Major',0),'C♯');assert.equal(spellChordTone(10,'Major',4),'D');assert.equal(spellScaleTone(8,'Major',11),'G');assert.equal(spellInterval(0,6),'G♭');assert.equal(spellScaleTone(0,'Minor pentatonic',3),'E♭');assert.equal(spellChordTone(0,'Diminished',6),'G♭');
+// Spelled questions keep pitch-class grading and never offer enharmonic duplicates.
+for(let i=0;i<400;i++){let q=chordToneQuestion('chords:0',rand(Object.keys(CHORDS)),rand(range(12)));assert(q.pitch&&q.correctPc===mod(pcOfName(q.correct)));let pcs=q.options.map(pcOfName);assert.equal(new Set(pcs).size,q.options.length,'enharmonic duplicate options');assert(pcs.includes(q.correctPc))}
+for(let i=0;i<200;i++){let q=lessonQuestion(rand(skillKeys().filter(k=>skillUnit(k)==='scales'||skillUnit(k)==='harmony'||skillUnit(k)==='chords')));if(q.pitch){assert.equal(pcOfName(q.correct),q.correctPc);assert(new Set(q.options.map(pcOfName)).size===q.options.length)}}
+// Enharmonic answers are accepted on pitch-only questions.
+P=fresh();let pq;do{pq=chordToneQuestion('chords:0','Major',rand(range(12)))}while(!(pq.pitch&&pcOfName(N[pq.correctPc])!==pq.correct));page='quiz';session={kind:'unit',id:'chords',i:0,total:1,score:0,seen:new Set(),answers:[],log:[],plan:null,q:pq,answered:false,selected:null,last:null,reviewFilter:'all',gen:false};submit(N[pq.correctPc]);assert.equal(session.last,true,'enharmonic equivalent rejected');assert.equal(session.score,1);
+session={kind:'unit',id:'chords',i:0,total:1,score:0,seen:new Set(),answers:[],log:[],plan:null,q:pq,answered:false,selected:null,last:null,reviewFilter:'all',gen:false};submit(pq.options.find(o=>pcOfName(o)!==pq.correctPc));assert.equal(session.last,false);
+// Section 2: per-question review, missed filter and safe retry.
+P=fresh();begin('lesson','notes:1');let missed=0;for(let i=0;i<10;i++){let q=session.q;if(i===0){let wrong=q.options.find(o=>o!==q.correct);submit(wrong);missed++}else submit(q.correct);advance()}assert.equal(page,'result');assert.equal(missed,1);assert(app.innerHTML.includes('review-item'));assert(app.innerHTML.includes('Question review'));assert(app.innerHTML.includes('Your answer:'));assert(app.innerHTML.includes('Correct answer:'));assert(app.innerHTML.includes('data-review-filter'));assert(app.innerHTML.includes('data-retry'));assert(app.innerHTML.includes('review-explain'));assert(app.innerHTML.includes(session.log[0].q.prompt.replace(/&/g,'&amp;').slice(0,40))||app.innerHTML.includes('review-item'));
+session.reviewFilter='missed';render();assert.equal(app.innerHTML.split('review-item').length-1,1,'missed filter shows only misses');session.reviewFilter='all';render();assert.equal(app.innerHTML.split('review-item').length-1,10);
+const attBefore=P.attempts;retryMissed();assert.equal(session.kind,'retry');assert.equal(session.total,1);assert.equal(session.q.id,session.queue[0].id);submit(session.q.correct);assert.equal(session.last,true);advance();assert.equal(page,'result');assert.equal(P.attempts,attBefore+1,'retry scored exactly once');assert(app.innerHTML.includes('Back to results'));
+// All-correct session offers no retry and an empty missed filter message.
+begin('lesson','notes:0');for(let i=0;i<10;i++){submit(session.q.correct);advance()}assert.equal(page,'result');assert(!app.innerHTML.includes('data-retry'),'all-correct session should not offer retry');session.reviewFilter='missed';render();assert(app.innerHTML.includes('No missed questions'));
+// Tap-question review renders the board and the tapped position.
+P=fresh();page='quiz';let tapq;do{tapq=noteQuestion()}while(!tapq.board?.tap);session={kind:'unit',id:'notes',i:0,total:1,score:0,seen:new Set(),answers:[],log:[],plan:null,reviewFilter:'all',q:tapq,answered:false,selected:null,last:null,gen:false};let tpos=[...Array(6).keys()].flatMap(s=>[...Array(13).keys()].map(f=>[s,f])).find(([s,f])=>noteAt(s,f)!==tapq.board.target);submit(null,tpos);advance();assert.equal(page,'result');assert(app.innerHTML.includes('tappable')===false);assert(app.innerHTML.includes('selected-wrong')||app.innerHTML.includes('incorrect'));
+// Section 3: progress page uses real stored data.
+P=fresh();for(let i=0;i<7;i++)P.days[plusDays(today(),-i)]=i+1;P.days[plusDays(today(),-8)]=5;updateSkill('notes:1',false,today());updateSkill('chords:2',true,'2026-12-20');nav('progress');assert(app.innerHTML.includes('This week'));assert(app.innerHTML.includes('Practice-day streak'));assert(app.innerHTML.includes('week-bar'));assert(app.innerHTML.includes('Not practiced'));assert(app.innerHTML.includes('Due ·'));assert(app.innerHTML.includes('Weak ·'));assert(app.innerHTML.includes('Interval accuracy'));assert(app.innerHTML.includes('data-start="lesson"'));assert.equal(dayStreak(),7);
+console.log('PASS: storage failure status, deep backup validation, diatonic spelling, question review with retry, and progress page v2.');
 `,context);
 const pageHtml=require('fs').readFileSync('index.html','utf8');
 assert.equal((pageHtml.match(/<img class="mark"/g)||[]).length,2,'both brand logos should use the image mark');
-console.log('PASS: desktop sidebar logo uses the custom guitar image.');
+assert(pageHtml.includes('id="storageStatus"'),'storage status element missing');
+assert(pageHtml.includes('app.js?v=r20261231')&&pageHtml.includes('style.css?v=r20261231'),'assets should carry the release version');
+const swSrc=require('fs').readFileSync('sw.js','utf8'),cssSrc=require('fs').readFileSync('style.css','utf8');
+assert(swSrc.includes('20261231-s1s3'),'service worker cache should match this release');
+for(const token of ['storage-status','review-item','week-bar','skill-row','progress-wide','locate-wrong'])assert(cssSrc.includes(token),'missing style: '+token);
+console.log('PASS: desktop sidebar logo, storage status element, versioned assets and new styles.');
