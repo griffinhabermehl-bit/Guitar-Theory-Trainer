@@ -104,4 +104,33 @@ for(const label of ['intervals','notes','frets']){pentLearn.display=label;render
 for(let j=0;j<600;j++){let q=pentatonicQuestion('scales:2');assert.equal(q.skill,'scales:2');assert(q.options.includes(q.correct));assert.equal(new Set(q.options).size,q.options.length);assert(!JSON.stringify(q).includes('undefined'))}
 console.log('PASS: 120 five-position scale maps, ascending and descending note walkthroughs, all display modes and 600 pentatonic quiz questions.');
 console.log('PASS: 60 CAGED chord voicings, 2,000 generated questions, all 8 ten-question sessions, review and progress rendering.');
+
+// Regression: live unit/daily sessions now blend interactive fretboard questions.
+const answerCurrent=()=>{let q=session.q;if(q.options){submit(q.correct);return}let done=false;for(let s=0;s<6&&!done;s++)for(let f=0;f<=12&&!done;f++){let n=noteAt(s,f);if(q.board.tap==='chord'?q.board.allowed.includes(n):n===q.board.target&&(q.board.string===undefined||s===q.board.string)){submit(null,[s,f]);done=true}}assert(done,'no valid fret for '+q.prompt)};
+P=fresh();
+for(const u of UNITS.filter(x=>x.id!=='intervals')){begin('unit',u.id);let gen=0,tap=0;for(let i=0;i<10;i++){let q=session.q;if(!q.skill)gen++;if(q.board?.tap)tap++;answerCurrent();assert(session.last,u.id+' question '+i);advance()}assert.equal(gen,3,u.id+' should mix 3 interactive questions');assert.equal(session.score,10)}
+begin('unit','intervals');for(let i=0;i<10;i++){if(i===8)assert(!session.q.board);if(i===9)assert.equal(session.q.skill,'intervals:3');answerCurrent();advance()}assert.equal(session.score,10);
+P=fresh();begin('daily');assert(session.gen);for(let i=0;i<10;i++){assert.equal(Boolean(session.q.skill),i%3!==2,'daily question '+i);answerCurrent();advance()}assert.equal(session.score,10);
+// Live tap-to-fretboard path renders tappable cells and scores the tap.
+P=fresh();page='quiz';unitId='notes';let tq;do{tq=noteQuestion()}while(!tq.board?.tap);
+session={kind:'unit',id:'notes',i:0,total:1,seen:new Set(),answers:[],plan:null,q:tq,answered:false,selected:null,last:null,gen:false};render();
+assert(app.innerHTML.includes('tappable'));assert.equal(document.querySelectorAll?.('.neck-fret.tappable')?.length||app.innerHTML.split('tappable').length-1>0,true);
+let pos=[...Array(6).keys()].flatMap(s=>[...Array(13).keys()].map(f=>[s,f])).find(([s,f])=>noteAt(s,f)===tq.board.target&&(tq.board.string===undefined||s===tq.board.string));
+submit(null,pos);assert(session.last);assert(app.innerHTML.includes('selected-correct'));
+// Mistake review queue is capped so localStorage cannot grow without bound.
+P=fresh();for(let i=0;i<320;i++){let q=noteQuestion();q.id+='|cap'+i;mark(q,false)}assert(Object.keys(P.review).length<=300);
+// Every intervalQuestion mode records its interval delta for trainer stats.
+for(let i=0;i<100;i++){let q=intervalQuestion();assert([2,3,4,5,7].includes(q.intervalDelta),'intervalDelta '+q.intervalDelta)}
+// Review sessions replay interactive questions, including fret taps.
+P=fresh();let rq;do{rq=chordQuestion()}while(!rq.board?.tap);mark(rq,false);begin('review');assert.equal(session.total,1);assert.equal(session.q.id,rq.id);answerCurrent();assert(session.last);advance();assert.equal(page,'result');
+// Locate drills highlight a wrong pick after answering.
+let lq=trainerQuestion('find',4),sel=lq.options.find(o=>o!==lq.correct);
+assert(findIntervalDiagram(lq.board,true,lq.options,sel).includes('locate-wrong'));
+assert(!findIntervalDiagram(lq.board,true,lq.options).includes('locate-wrong'));
+// Triad lesson examples contain exactly the three expected chord tones.
+for(const l of LESSONS.triads)for(const e of l.examples)if(e.kind==='chord'){let pcs=[...new Set(e.frets.flatMap((f,s)=>f<0?[]:[mod(noteAt(s,f)-e.root)]))];assert.equal(pcs.length,3,e.label);assert(pcs.includes(0),e.label);for(const p of pcs)assert([0,3,4,5,7].includes(p),e.label+' has unexpected tone '+p)}
+console.log('PASS: live interactive questions in unit/daily sessions, tap answering, review cap, interval deltas, locate feedback and triad example tones.');
 `,context);
+const pageHtml=require('fs').readFileSync('index.html','utf8');
+assert.equal((pageHtml.match(/<img class="mark"/g)||[]).length,2,'both brand logos should use the image mark');
+console.log('PASS: desktop sidebar logo uses the custom guitar image.');
