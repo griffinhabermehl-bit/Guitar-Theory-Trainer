@@ -59,14 +59,16 @@ function nextQuestion(){
  if(!q)for(let attempt=0;attempt<60;attempt++){
   if(session.kind==='trainer'){const t=session.trainerOptions;q=trainerQuestion(t.mode,trainerDelta(t.focus))}
   else if(session.kind==='unit'&&session.id==='intervals'){
-   if(session.i===9)q=lessonQuestion('intervals:3');
+   if(session.i===8)q=lessonQuestion('intervals:0');
+   else if(session.i===9)q=lessonQuestion('intervals:3');
    else{
-    const stage=session.i<4?'same':session.i<8?'cross':'note';
+    const stage=session.i<3?'same':session.i<6?'cross':'note';
     q=attachSkill(intervalQuestion(stage),'intervals:'+(stage==='cross'?2:1));
     if(q.board?.anchor)q.intervalDelta=mod(noteAt(...q.board.mark)-noteAt(...q.board.anchor));
    }
   }else if(session.plan){
-   if(session.gen&&session.i%3===2)q=GEN[session.kind==='unit'?session.id:skillUnit(session.plan[session.i])]();
+   const fill=session.i-(session.plan.protected||0);
+   if(session.gen&&[1,3,5].includes(fill))q=GEN[session.kind==='unit'?session.id:skillUnit(session.plan[session.i])]();
    else q=lessonQuestion(session.plan[session.i]);
   }
   else q=lessonQuestion(chooseSkill(skillKeys()));

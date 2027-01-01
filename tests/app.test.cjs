@@ -48,9 +48,9 @@ console.log('PASS: '+lessonTotal+' expanded lessons, '+exampleTotal+' worked exa
 
 for(let stage of ['same','cross','note'])for(let i=0;i<200;i++){let q=intervalQuestion(stage);if(stage!=='note'){let [s,f]=q.board.anchor,[t,g]=q.board.mark;assert.equal(t,s+(stage==='cross'?1:0));assert(f>=0&&f<=12&&g>=0&&g<=12);assert.equal(DEG[mod(noteAt(t,g)-noteAt(s,f))],q.correct);assert(fretboard(q.board).includes('interval-anchor'));assert(intervalQuizDiagram(q.board,false).includes('>?</span>'));assert(intervalQuizDiagram(q.board,true).includes('>'+q.correct+'</span>'))}else{assert(!q.board);assert(q.hint)}}
 begin('unit','intervals');
-for(let i=0;i<10;i++){let q=session.q;assert(app.innerHTML.includes('quiz-workspace'));assert(app.innerHTML.includes('quiz-interactions'));if(i<8){assert(app.className.includes('compact-quiz'));assert(q.board.anchor);assert.equal(q.board.mark[0]-q.board.anchor[0],i<4?0:1)}else assert(!q.board);submit(q.correct);advance()}
+for(let i=0;i<10;i++){let q=session.q;assert(app.innerHTML.includes('quiz-workspace'));assert(app.innerHTML.includes('quiz-interactions'));if(i<6){assert(q.board.anchor);assert.equal(q.board.mark[0]-q.board.anchor[0],i<3?0:1)}else if(i<8)assert(!q.board);else{assert.equal(q.skill,'intervals:'+(i===8?0:3));if(i===8)assert(q.board.anchor&&q.board.count)}submit(q.correct);advance()}
 assert.equal(session.score,10);
-console.log('PASS: all four lesson steps, 600 staged interval questions and ordered interval drill.');
+console.log('PASS: all four lesson steps, 600 staged interval questions and ordered interval drill covering skills 0-3.');
 
 const oldP=P; P=fresh();
 for(const key of skillKeys()){
@@ -109,8 +109,11 @@ console.log('PASS: 60 CAGED chord voicings, 2,000 generated questions, all 8 ten
 const answerCurrent=()=>{let q=session.q;if(q.options){submit(q.correct);return}let done=false;for(let s=0;s<6&&!done;s++)for(let f=0;f<=12&&!done;f++){let n=noteAt(s,f);if(q.board.tap==='chord'?q.board.allowed.includes(n):n===q.board.target&&(q.board.string===undefined||s===q.board.string)){submit(null,[s,f]);done=true}}assert(done,'no valid fret for '+q.prompt)};
 P=fresh();
 for(const u of UNITS.filter(x=>x.id!=='intervals')){begin('unit',u.id);let gen=0,tap=0;for(let i=0;i<10;i++){let q=session.q;if(!q.skill)gen++;if(q.board?.tap)tap++;answerCurrent();assert(session.last,u.id+' question '+i);advance()}assert.equal(gen,3,u.id+' should mix 3 interactive questions');assert.equal(session.score,10)}
-begin('unit','intervals');for(let i=0;i<10;i++){if(i===8)assert(!session.q.board);if(i===9)assert.equal(session.q.skill,'intervals:3');answerCurrent();advance()}assert.equal(session.score,10);
-P=fresh();begin('daily');assert(session.gen);for(let i=0;i<10;i++){assert.equal(Boolean(session.q.skill),i%3!==2,'daily question '+i);answerCurrent();advance()}assert.equal(session.score,10);
+begin('unit','intervals');for(let i=0;i<10;i++){if(i===8)assert.equal(session.q.skill,'intervals:0');if(i===9)assert.equal(session.q.skill,'intervals:3');answerCurrent();advance()}assert.equal(session.score,10);
+P=fresh();begin('daily');assert(session.gen);for(let i=0;i<10;i++){assert.equal(Boolean(session.q.skill),![1,3,5].includes(i),'daily question '+i);answerCurrent();advance()}assert.equal(session.score,10);
+// Interactive questions never displace due-review or weak-concept slots.
+P=fresh();updateSkill('chords:0',true,'2026-12-20');updateSkill('notes:1',false,today());begin('daily');prot=session.plan.protected;assert(prot>=2,'expected due+weak protected slots');let dgen=0;for(let i=0;i<10;i++){let q=session.q;if(i<prot)assert.equal(q.skill,session.plan[i],'protected slot '+i+' displaced');else if(!q.skill){dgen++;assert(session.plan.protected<=i)}answerCurrent();advance()}assert(dgen>=1&&dgen<=3,'daily interactive count '+dgen);
+P=fresh();for(const k of skillKeys().slice(0,8))updateSkill(k,false,today());begin('adaptive');prot=session.plan.protected;assert.equal(prot,7);let agen=0;for(let i=0;i<10;i++){if(!session.q.skill){agen++;assert(i>=prot)}else assert.equal(session.q.skill,session.plan[i]);answerCurrent();advance()}assert.equal(agen,1,'adaptive should keep 7 weak slots and add 1 interactive fill question');assert.equal(session.score,10);
 // Live tap-to-fretboard path renders tappable cells and scores the tap.
 P=fresh();page='quiz';unitId='notes';let tq;do{tq=noteQuestion()}while(!tq.board?.tap);
 session={kind:'unit',id:'notes',i:0,total:1,seen:new Set(),answers:[],plan:null,q:tq,answered:false,selected:null,last:null,gen:false};render();

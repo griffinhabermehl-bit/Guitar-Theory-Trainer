@@ -32,7 +32,9 @@ function practicePlan(kind,id){
  const weak=weakestSkills().filter(k=>keys.includes(k)).slice(0,8);
  const weakQuota=kind==='adaptive'?7:kind==='daily'?Math.min(3,10-plan.length):kind==='unit'?4:0;
  if(weak.length)for(let i=0;i<weakQuota&&plan.length<10;i++){let k=chooseSkill(weak,counts);plan.push(k);counts[k]=(counts[k]||0)+1}
+ const protectedCount=plan.length;
  while(plan.length<10){let k=chooseSkill(keys,counts);plan.push(k);counts[k]=(counts[k]||0)+1}
+ plan.protected=protectedCount;
  return plan;
 }
 function attachSkill(q,key){return {...q,skill:key,id:q.id+'|'+key}}
