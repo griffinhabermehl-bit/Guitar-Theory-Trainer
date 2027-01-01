@@ -89,7 +89,7 @@ for(let n of [5,10,20,30]){
 }
 assert.equal(P.attempts,65);assert.equal(P.correct,61);assert(validBackup(P));
 customQuiz.skills=new Set(skillKeys());customQuiz.count=30;assert.equal(new Set(customPlan()).size,30);
-nav('explore');assert(app.innerHTML.includes('Explore the fretboard'));assert(app.innerHTML.includes('CAGED shape'));
+nav('explore');assert(app.innerHTML.includes('Explore the fretboard'));atlas.tab='caged';render();assert(app.innerHTML.includes('CAGED shapes'));atlas.tab='chord';
 console.log('PASS: custom selections, 5/10/20/30-question quizzes, balanced topics, scored progress and Explore navigation.');
 P=oldP;
 for(let root=0;root<12;root++)for(const name of ['Minor pentatonic','Major pentatonic'])for(let pos=0;pos<5;pos++){
@@ -169,6 +169,27 @@ P=swept;
 assert.equal(spellChordTone(1,'Augmented',8),'G𝄪');assert.equal(pcOfName('G𝄪'),9);assert.equal(pcOfName('B𝄫'),9);assert.equal(spellChordTone(1,'Augmented',4),'E♯');
 // Section 3: progress page uses real stored data.
 P=fresh();for(let i=0;i<7;i++)P.days[plusDays(today(),-i)]=i+1;P.days[plusDays(today(),-8)]=5;updateSkill('notes:1',false,today());updateSkill('chords:2',true,'2026-12-20');nav('progress');assert(app.innerHTML.includes('This week'));assert(app.innerHTML.includes('Practice-day streak'));assert(app.innerHTML.includes('week-bar'));assert(app.innerHTML.includes('Not practiced'));assert(app.innerHTML.includes('Due ·'));assert(app.innerHTML.includes('Weak ·'));assert(app.innerHTML.includes('Interval accuracy'));assert(app.innerHTML.includes('data-start="lesson"'));assert.equal(dayStreak(),7);
+// Section 4: shared explorer, chord construction, custom and timed practice.
+P=fresh();
+for(let root=0;root<12;root++){
+ for(const type of ['Major','Minor'])for(let set=0;set<4;set++)for(let inv=0;inv<3;inv++){
+  const v=triadVoicings(root,type,set,inv);assert(v.length,'missing triad '+[root,type,set,inv]);
+  for(const f of v){const ds=f.map((n,i)=>mod(noteAt(set+i,n)-root));assert.equal(ds[0],CHORDS[type][inv]);assert.deepEqual([...ds].sort((a,b)=>a-b),CHORDS[type]);assert(Math.max(...f)-Math.min(...f)<=4)}
+ }
+ for(const tab of ['notes','scale','chord','caged','triad']){atlas.root=root;atlas.tab=tab;nav('explore');assert(!app.innerHTML.includes('undefined'));assert(app.innerHTML.includes('data-atlas="caged"'))}
+ for(const name of ['all','C','A','G','E','D']){atlas.cagedShape=name;assert(cagedExplorer(root,'notes').includes('CAGED shapes'))}
+ for(const type of Object.keys(CHORDS)){let targets=CHORDS[type].map(mod);chordBuilder(root,type);resetBuilder();checkBuild();assert(builder.feedback.includes('Missing'));
+  targets.forEach((d,s)=>{builder.selected[s]=mod(root+d-T[s])});checkBuild();assert(builder.feedback.startsWith('Correct!'),root+' '+type);assert.equal(P.attempts,0)}
+}
+atlas.tab='scale';atlas.scale='Minor pentatonic';nav('explore');assert(app.innerHTML.includes('Practice the five positions'));
+customQuiz.format='mixed';customQuiz.difficulty='applied';customQuiz.skills=new Set(['notes:0','intervals:1']);customQuiz.count=30;begin('custom');
+let taps=0;while(page==='quiz'){if(!session.q.options)taps++;answerCurrent();advance()}assert(taps>0);assert.equal(session.score,30);assert(validBackup(P));
+customQuiz.format='mc';customQuiz.difficulty='standard';
+for(const topic of ['mixed','notes','intervals','chords']){speedSettings.topic=topic;begin('speed');assert(session.deadline>Date.now());answerCurrent();advance();answerCurrent();finishSpeed();assert.equal(page,'result');assert.equal(session.total,2);assert.equal(session.score,2);assert(validBackup(P))}
+begin('speed');session.deadline=Date.now()-100;submit(session.q.correct);assert.equal(page,'result');assert.equal(session.total,0);assert(app.innerHTML.includes('No answers submitted'));
+let dailyMissed=lessonQuestion('chords:0');mark(dailyMissed,false);begin('daily');for(let i=0;i<8;i++){answerCurrent();advance()}assert.equal(session.q.id,dailyMissed.id);answerCurrent();advance();answerCurrent();advance();assert.equal(session.score,10);
+nav('progress');assert(app.innerHTML.includes('Version 1.4.0'));assert(app.innerHTML.includes('<summary>Skills</summary>'));
+console.log('PASS: 288 triad combinations, CAGED explorer, chord-building for every key and quality, mixed custom quizzes, speed expiration and daily mistake integration.');
 console.log('PASS: storage failure status, deep backup validation, diatonic spelling, question review with retry, and progress page v2.');
 `,context);
 // Fresh-context boot: storage is read only after every declaration initializes.
@@ -255,8 +276,8 @@ const appRecRead=freshApp({'fretboard-lab-v2':'new-corrupt','fretboard-lab-v2-re
 const pageHtml=require('fs').readFileSync('index.html','utf8');
 assert.equal((pageHtml.match(/<img class="mark"/g)||[]).length,2,'both brand logos should use the image mark');
 assert(pageHtml.includes('id="storageStatus"'),'storage status element missing');
-assert(pageHtml.includes('app.js?v=r20261231-3')&&pageHtml.includes('style.css?v=r20261231-3'),'assets should carry the release version');
+assert(pageHtml.includes('app.js?v=r20261231-4')&&pageHtml.includes('style.css?v=r20261231-4'),'assets should carry the release version');
 const swSrc=require('fs').readFileSync('sw.js','utf8'),cssSrc=require('fs').readFileSync('style.css','utf8');
-assert(swSrc.includes('20261231-s1s3r3'),'service worker cache should match this release');
+assert(swSrc.includes('20261231-s4r1'),'service worker cache should match this release');
 for(const token of ['storage-status','review-item','week-bar','skill-row','progress-wide','locate-wrong'])assert(cssSrc.includes(token),'missing style: '+token);
 console.log('PASS: desktop sidebar logo, storage status element, versioned assets and new styles.');
