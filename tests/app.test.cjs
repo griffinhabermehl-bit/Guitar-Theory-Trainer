@@ -172,9 +172,9 @@ P=fresh();for(let i=0;i<7;i++)P.days[plusDays(today(),-i)]=i+1;P.days[plusDays(t
 console.log('PASS: storage failure status, deep backup validation, diatonic spelling, question review with retry, and progress page v2.');
 `,context);
 // Fresh-context boot: storage is read only after every declaration initializes.
-function freshApp(seed){
+function freshApp(seed,failKeys=new Set()){ 
  const nodes={app:{innerHTML:''},streak:{textContent:''},storageStatus:{hidden:true,textContent:''}},store=new Map(Object.entries(seed||{})),listeners={};
- const context=vm.createContext({assert,console,document:{getElementById:id=>nodes[id],querySelectorAll:()=>[],addEventListener:(t,f)=>{(listeners[t]||=[]).push(f)}},navigator:{},localStorage:{getItem:k=>store.has(k)?store.get(k):null,setItem:(k,v)=>store.set(k,String(v)),removeItem:k=>store.delete(k)},scrollTo:()=>{}});
+ const context=vm.createContext({assert,console,document:{getElementById:id=>nodes[id],querySelectorAll:()=>[],addEventListener:(t,f)=>{(listeners[t]||=[]).push(f)}},navigator:{},localStorage:{getItem:k=>store.has(k)?store.get(k):null,setItem:(k,v)=>{if(failKeys.has(k))throw Error('QuotaExceededError');store.set(k,String(v))},removeItem:k=>store.delete(k)},scrollTo:()=>{},confirm:()=>true,URL:{createObjectURL:()=>'blob:x',revokeObjectURL:()=>{}},Blob:function(){}});
  for(const f of ['lessons.js','practice.js','app.js'])vm.runInContext(fs.readFileSync(f,'utf8'),context,{filename:f});
  return {context,nodes,store,listeners,run:s=>vm.runInContext(s,context)};
 }
@@ -215,11 +215,45 @@ for(let i=0;i<10;i++)app5.run(`submit(session.q.correct);advance()`);
 assert.equal(app5.run('page'),'result');assert.equal(app5.run('session.score'),10);click(app5,['data-result-back']);
 assert.equal(app5.run('page'),'result');assert.equal(app5.run('session.kind'),'retry');assert.equal(app5.run('session.score'),0,'Back to results restores the previous (all-missed) retry result');assert.equal(app5.run('session.total'),10);assert.equal(app5.run('session.log.length'),10);
 assert.equal(app5.run('P.attempts'),30,'each answer scores exactly once across original, retry and re-retry');
+// Recovery durability: when the preservation copy cannot be written, the unreadable
+// original is never overwritten — persistence pauses while the session/export survive.
+const appQ=freshApp({'fretboard-lab-v2':'corrupt-bytes'},new Set(['fretboard-lab-v2-recovery']));
+assert.equal(appQ.run('loadFailed'),true);assert.equal(appQ.run('persistBlocked'),true);assert.equal(appQ.run('save()'),false);
+appQ.run('mark(noteQuestion(),false)');
+assert.equal(appQ.store.get('fretboard-lab-v2'),'corrupt-bytes','unpreserved original must never be overwritten');
+assert.equal(appQ.run('P.attempts'),1,'session progress stays in memory');
+assert.equal(appQ.run('recoveryRaw'),'corrupt-bytes','original remains exportable from memory');
+assert(appQ.nodes.storageStatus.textContent.includes('paused'),'banner should warn that saving is paused');
+// Durable recovery: original preserved, later saves proceed, reload keeps both export paths distinct.
+const appR=freshApp({'fretboard-lab-v2':'corrupt-bytes'});
+assert.equal(appR.run('persistBlocked'),false);assert.equal(appR.store.get('fretboard-lab-v2-recovery'),'corrupt-bytes','recovery write must be verified durable');
+appR.run('mark(noteQuestion(),false)');
+const savedR=appR.store.get('fretboard-lab-v2');assert.equal(JSON.parse(savedR).attempts,1);
+const appR2=freshApp({'fretboard-lab-v2':savedR,'fretboard-lab-v2-recovery':'corrupt-bytes'});
+assert.equal(appR2.run('loadFailed'),false,'valid primary boots normally even with a recovery key present');
+assert.equal(appR2.run('recoveryRaw'),'corrupt-bytes','recovered original stays exportable across reloads');
+assert.equal(appR2.run('P.attempts'),1);
+appR2.run('nav("progress")');assert(appR2.nodes.app.innerHTML.includes('data-export-recovery'),'progress page should offer the recovered-original download');assert(appR2.nodes.app.innerHTML.includes('data-export>'),'normal export still offered');
+// An existing recovery key is never overwritten by a newer invalid primary.
+const appK=freshApp({'fretboard-lab-v2':'new-corrupt','fretboard-lab-v2-recovery':'old-recovery'});
+assert.equal(appK.run('recoveryRaw'),'old-recovery');assert.equal(appK.store.get('fretboard-lab-v2-recovery'),'old-recovery');assert.equal(appK.run('persistBlocked'),false);
+// Failed imports never delete the recovery copy; successful imports keep it too.
+(async()=>{
+ const appI=freshApp({'fretboard-lab-v2':'corrupt-bytes','fretboard-lab-v2-recovery':'corrupt-bytes'});
+ const fakeChange=async(text)=>{for(const fn of appI.listeners.change||[])await fn({target:{id:'importFile',hasAttribute:()=>false,dataset:{},files:[{text:async()=>text}]}})};
+ await fakeChange('definitely not json');
+ assert.equal(appI.store.get('fretboard-lab-v2-recovery'),'corrupt-bytes','failed import must not delete the recovery copy');
+ assert.equal(appI.run('recoveryRaw'),'corrupt-bytes');
+ const valid=appI.run('JSON.stringify(P)');
+ await fakeChange(valid);
+ assert.equal(appI.store.get('fretboard-lab-v2-recovery'),'corrupt-bytes','successful import must not silently delete the recovery copy');
+ assert.equal(JSON.parse(appI.store.get('fretboard-lab-v2')).version,1,'imported progress persisted');
+})().catch(e=>{console.error(e);process.exitCode=1});
 const pageHtml=require('fs').readFileSync('index.html','utf8');
 assert.equal((pageHtml.match(/<img class="mark"/g)||[]).length,2,'both brand logos should use the image mark');
 assert(pageHtml.includes('id="storageStatus"'),'storage status element missing');
-assert(pageHtml.includes('app.js?v=r20261231')&&pageHtml.includes('style.css?v=r20261231'),'assets should carry the release version');
+assert(pageHtml.includes('app.js?v=r20261231-2')&&pageHtml.includes('style.css?v=r20261231-2'),'assets should carry the release version');
 const swSrc=require('fs').readFileSync('sw.js','utf8'),cssSrc=require('fs').readFileSync('style.css','utf8');
-assert(swSrc.includes('20261231-s1s3'),'service worker cache should match this release');
+assert(swSrc.includes('20261231-s1s3r2'),'service worker cache should match this release');
 for(const token of ['storage-status','review-item','week-bar','skill-row','progress-wide','locate-wrong'])assert(cssSrc.includes(token),'missing style: '+token);
 console.log('PASS: desktop sidebar logo, storage status element, versioned assets and new styles.');
