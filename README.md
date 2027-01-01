@@ -10,6 +10,11 @@ Eight units: fretboard notes, intervals, chord construction, barre chords, CAGED
 - **Adaptive practice:** prioritizes your recent concept-level misses.
 - **Interval trainer:** mixed, same-string, cross-string, note naming, and tap-to-find-fret drills with interval filters.
 - **Spaced review:** each practiced concept returns after 1, 3, 7, 14, and 30 days as you answer correctly on review days; a miss resets the schedule and makes it due today.
+- **Result review:** every scored session ends with a question-by-question breakdown — prompt, your answer, the correct answer, and a short worked explanation (including the fretboard for tap questions). Filter to missed questions only, or retry the exact missed set with normal scoring.
+- **Progress page:** weekly practice activity, a consecutive practice-day streak (separate from your best correct-answer streak), overall and per-unit accuracy, per-skill statistics, interval accuracy, and links to due review and weak skills. Import/export backup is preserved.
+- **Reliability:** progress saves are checked on every write — a visible status banner appears if browser storage fails, and export always uses the latest in-memory progress. Backups are deeply validated (dates, counters, review payloads, skill/interval records) and malformed imports are rejected without touching existing progress.
+
+Theory answers use context-aware spelling: chord and scale questions name degrees correctly (for example G major's 7th is F♯, C♯ major's 3rd is E♯, B sus4 is B–E–F♯). Pitch-only questions accept enharmonic equivalents and never offer pitch-equivalent duplicate options.
 
 ## Device layouts
 The same URL automatically switches between touch-friendly phone navigation and a desktop sidebar with wider fretboards and side-by-side lessons. No separate installation or URL is needed.
@@ -20,4 +25,12 @@ Open the GitHub Pages URL in Safari on iPhone, then Share → Add to Home Screen
 Progress is saved locally to each browser/device. Use Progress → Export backup and Import backup to transfer it manually. No automatic cloud sync.
 
 ## Development
-Static HTML, CSS and JavaScript, no dependency installation or build required. Serve the directory over HTTP locally, or enable GitHub Pages on the main branch root. For changes to cached assets, bump the cache name in sw.js.
+Static HTML, CSS and JavaScript, no dependency installation or build required. Serve the directory over HTTP locally, or enable GitHub Pages on the main branch root. For changes to cached assets, bump the cache name in `sw.js` **and** the `?v=` asset versions in `index.html` so the release stays coherent across updates.
+
+Run the regression suite with any recent Node.js:
+
+```sh
+node tests/app.test.cjs
+```
+
+It covers all lessons, quiz generators, spaced repetition, custom quizzes, backup validation, spelling, result review/retry, and the progress page.

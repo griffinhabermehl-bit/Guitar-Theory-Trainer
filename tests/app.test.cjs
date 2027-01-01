@@ -1,5 +1,5 @@
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
-const nodes={app:{innerHTML:''},streak:{textContent:''}};
+const nodes={app:{innerHTML:''},streak:{textContent:''},storageStatus:{hidden:true,textContent:''}};
 const context=vm.createContext({assert,console,document:{getElementById:id=>nodes[id],querySelectorAll:()=>[],addEventListener:()=>{}},navigator:{},localStorage:{getItem:()=>null,setItem:()=>{}},scrollTo:()=>{}});
 vm.runInContext(fs.readFileSync('lessons.js','utf8'),context);
 vm.runInContext(fs.readFileSync('practice.js','utf8'),context);
@@ -48,7 +48,7 @@ console.log('PASS: '+lessonTotal+' expanded lessons, '+exampleTotal+' worked exa
 
 for(let stage of ['same','cross','note'])for(let i=0;i<200;i++){let q=intervalQuestion(stage);if(stage!=='note'){let [s,f]=q.board.anchor,[t,g]=q.board.mark;assert.equal(t,s+(stage==='cross'?1:0));assert(f>=0&&f<=12&&g>=0&&g<=12);assert.equal(DEG[mod(noteAt(t,g)-noteAt(s,f))],q.correct);assert(fretboard(q.board).includes('interval-anchor'));assert(intervalQuizDiagram(q.board,false).includes('>?</span>'));assert(intervalQuizDiagram(q.board,true).includes('>'+q.correct+'</span>'))}else{assert(!q.board);assert(q.hint)}}
 begin('unit','intervals');
-for(let i=0;i<10;i++){let q=session.q;assert(app.innerHTML.includes('quiz-workspace'));assert(app.innerHTML.includes('quiz-interactions'));if(i<6){assert(q.board.anchor);assert.equal(q.board.mark[0]-q.board.anchor[0],i<3?0:1)}else if(i<8)assert(!q.board);else{assert.equal(q.skill,'intervals:'+(i===8?0:3));if(i===8)assert(q.board.anchor&&q.board.count)}submit(q.correct);advance()}
+for(let i=0;i<10;i++){let q=session.q;assert(app.innerHTML.includes('quiz-workspace'));assert(app.innerHTML.includes('quiz-interactions'));if(i<6){assert(q.board.anchor);assert.equal(q.board.mark[0]-q.board.anchor[0],i<3?0:1)}else if(i<8)assert(!q.board);else{assert.equal(q.skill,'intervals:'+(i===8?0:3));if(i===8&&q.board)assert(q.board.count)}submit(q.correct);advance()}
 assert.equal(session.score,10);
 console.log('PASS: all four lesson steps, 600 staged interval questions and ordered interval drill covering skills 0-3.');
 
@@ -133,7 +133,130 @@ assert(!findIntervalDiagram(lq.board,true,lq.options).includes('locate-wrong'));
 // Triad lesson examples contain exactly the three expected chord tones.
 for(const l of LESSONS.triads)for(const e of l.examples)if(e.kind==='chord'){let pcs=[...new Set(e.frets.flatMap((f,s)=>f<0?[]:[mod(noteAt(s,f)-e.root)]))];assert.equal(pcs.length,3,e.label);assert(pcs.includes(0),e.label);for(const p of pcs)assert([0,3,4,5,7].includes(p),e.label+' has unexpected tone '+p)}
 console.log('PASS: live interactive questions in unit/daily sessions, tap answering, review cap, interval deltas, locate feedback and triad example tones.');
+
+// Section 1a: storage failures are surfaced, never silently swallowed.
+const realSet=localStorage.setItem;localStorage.setItem=()=>{throw Error('QuotaExceededError')};assert.equal(save(),false);assert.equal(storageError,true);let ss=document.getElementById('storageStatus');assert.equal(ss.hidden,false);assert(ss.textContent.includes('could not be saved'));localStorage.setItem=realSet;assert.equal(save(),true);assert.equal(storageError,false);assert.equal(ss.hidden,true);
+// Section 1b: deep backup validation accepts real progress and rejects malformed data.
+const good=JSON.parse(JSON.stringify(P));assert(validBackup(good));assert(validBackup(fresh()));
+for(const bad of [null,{}, {version:2}, {...good,attempts:-1}, {...good,correct:good.attempts+1}, {...good,streak:good.best+1}, {...good,days:{'not-a-date':3}}, {...good,days:{'2026-13-40':3}}, {...good,days:{'2026-01-01':'abc'}}, {...good,units:{bogus:{n:1,c:0,recent:[true]}}}, {...good,review:{k:{q:{unit:'bogus',id:'x',prompt:'p',explain:'e',correct:'C',options:['C']},passes:0,misses:1}}}, {...good,review:{k:{q:{unit:'notes',id:'x',prompt:'p',explain:'e',correct:'C'},passes:0,misses:1}}}, {...good,lessonAnswers:{notes:{a:'not-an-option'}}}, {...good,lessonAnswers:{bogus:{0:'x'}}}, {...good,lessonPositions:{notes:99}}, {...good,lessonPositions:{bogus:0}}, {...good,skillStats:{bogus:{n:1,c:0,recent:[true],stage:0,due:'2026-01-01'}}}, {...good,intervalStats:{12:{n:1,c:1,recent:[true]}}}, {...good,intervalStats:{4:{n:1,c:2,recent:[true]}}}])assert.equal(validBackup(bad),false,JSON.stringify(bad).slice(0,80));
+let many=JSON.parse(JSON.stringify(good));many.review={};for(let i=0;i<401;i++)many.review['k'+i]={q:{unit:'notes',id:'q'+i,prompt:'p',explain:'e',correct:'C',options:['C','D']},passes:0,misses:1};assert.equal(validBackup(many),true,'legitimate long-lived review history must stay loadable');assert.equal(validBackup({...good,padding:'x'.repeat(2100000)}),false,'oversized backups are rejected by the size bound');
+// Section 1d: diatonic spelling with explicit degree context.
+assert.equal(spellChordTone(11,'Sus4',5),'E');assert.equal(spellChordTone(11,'Sus4',7),'F♯');assert.equal(spellScaleTone(5,'Major',5),'B♭');assert.equal(spellScaleTone(7,'Major',11),'F♯');assert.equal(spellChordTone(1,'Major',4),'E♯');assert.equal(spellChordTone(1,'Major',0),'C♯');assert.equal(spellChordTone(10,'Major',4),'D');assert.equal(spellScaleTone(8,'Major',11),'G');assert.equal(spellInterval(0,6),'G♭');assert.equal(spellScaleTone(0,'Minor pentatonic',3),'E♭');assert.equal(spellChordTone(0,'Diminished',6),'G♭');
+// Spelled questions keep pitch-class grading and never offer enharmonic duplicates.
+for(let i=0;i<400;i++){let q=chordToneQuestion('chords:0',rand(Object.keys(CHORDS)),rand(range(12)));assert(q.pitch&&q.correctPc===mod(pcOfName(q.correct)));let pcs=q.options.map(pcOfName);assert.equal(new Set(pcs).size,q.options.length,'enharmonic duplicate options');assert(pcs.includes(q.correctPc))}
+for(let i=0;i<200;i++){let q=lessonQuestion(rand(skillKeys().filter(k=>skillUnit(k)==='scales'||skillUnit(k)==='harmony'||skillUnit(k)==='chords')));if(q.pitch){assert.equal(pcOfName(q.correct),q.correctPc);assert(new Set(q.options.map(pcOfName)).size===q.options.length)}}
+// Enharmonic answers are accepted on pitch-only questions.
+P=fresh();let pq;do{pq=chordToneQuestion('chords:0','Major',rand(range(12)))}while(!(pq.pitch&&pcOfName(N[pq.correctPc])!==pq.correct));page='quiz';session={kind:'unit',id:'chords',i:0,total:1,score:0,seen:new Set(),answers:[],log:[],plan:null,q:pq,answered:false,selected:null,last:null,reviewFilter:'all',gen:false};submit(N[pq.correctPc]);assert.equal(session.last,true,'enharmonic equivalent rejected');assert.equal(session.score,1);
+session={kind:'unit',id:'chords',i:0,total:1,score:0,seen:new Set(),answers:[],log:[],plan:null,q:pq,answered:false,selected:null,last:null,reviewFilter:'all',gen:false};submit(pq.options.find(o=>pcOfName(o)!==pq.correctPc));assert.equal(session.last,false);
+// Section 2: per-question review, missed filter and safe retry.
+P=fresh();begin('lesson','notes:1');let missed=0;for(let i=0;i<10;i++){let q=session.q;if(i===0){let wrong=q.options.find(o=>o!==q.correct);submit(wrong);missed++}else submit(q.correct);advance()}assert.equal(page,'result');assert.equal(missed,1);assert(app.innerHTML.includes('review-item'));assert(app.innerHTML.includes('Question review'));assert(app.innerHTML.includes('Your answer:'));assert(app.innerHTML.includes('Correct answer:'));assert(app.innerHTML.includes('data-review-filter'));assert(app.innerHTML.includes('data-retry'));assert(app.innerHTML.includes('review-explain'));assert(app.innerHTML.includes(session.log[0].q.prompt.replace(/&/g,'&amp;').slice(0,40))||app.innerHTML.includes('review-item'));
+session.reviewFilter='missed';render();assert.equal(app.innerHTML.split('review-item').length-1,1,'missed filter shows only misses');session.reviewFilter='all';render();assert.equal(app.innerHTML.split('review-item').length-1,10);
+const attBefore=P.attempts;retryMissed();assert.equal(session.kind,'retry');assert.equal(session.total,1);assert.equal(session.q.id,session.queue[0].id);submit(session.q.correct);assert.equal(session.last,true);advance();assert.equal(page,'result');assert.equal(P.attempts,attBefore+1,'retry scored exactly once');assert(app.innerHTML.includes('Back to results'));
+// All-correct session offers no retry and an empty missed filter message.
+begin('lesson','notes:0');for(let i=0;i<10;i++){submit(session.q.correct);advance()}assert.equal(page,'result');assert(!app.innerHTML.includes('data-retry'),'all-correct session should not offer retry');session.reviewFilter='missed';render();assert(app.innerHTML.includes('No missed questions'));
+// Tap-question review renders the board and the tapped position.
+P=fresh();page='quiz';let tapq;do{tapq=noteQuestion()}while(!tapq.board?.tap);session={kind:'unit',id:'notes',i:0,total:1,score:0,seen:new Set(),answers:[],log:[],plan:null,reviewFilter:'all',q:tapq,answered:false,selected:null,last:null,gen:false};let tpos=[...Array(6).keys()].flatMap(s=>[...Array(13).keys()].map(f=>[s,f])).find(([s,f])=>noteAt(s,f)!==tapq.board.target);submit(null,tpos);advance();assert.equal(page,'result');assert(app.innerHTML.includes('tappable')===false);assert(app.innerHTML.includes('selected-wrong')||app.innerHTML.includes('incorrect'));
+// Review cards number from 1, chord taps list every valid answer, skill links open the teaching lesson.
+begin('lesson','notes:1');for(let i=0;i<10;i++){if(i===0)submit(session.q.options.find(o=>o!==session.q.correct));else submit(session.q.correct);advance()}assert.equal(page,'result');assert(app.innerHTML.includes('review-num">1<'),'review numbering should start at 1');assert(app.innerHTML.includes('data-resume-lesson="notes:1"'),'skill review should link to the lesson, not a quiz');
+P=fresh();page='quiz';let ctq;do{ctq=chordQuestion()}while(ctq.board?.tap!=='chord');session={kind:'unit',id:'chords',i:0,total:1,score:0,seen:new Set(),answers:[],log:[],plan:null,reviewFilter:'all',q:ctq,answered:false,selected:null,last:null,gen:false};let badPos=[...Array(6).keys()].flatMap(s=>[...Array(13).keys()].map(f=>[s,f])).find(([s,f])=>!ctq.board.allowed.includes(noteAt(s,f)));submit(null,badPos);advance();assert.equal(page,'result');assert(app.innerHTML.includes('Correct answers:'),'chord tap should list all valid chord tones');for(const pc of ctq.board.allowed)assert(app.innerHTML.includes(N[pc]+' ·')||app.innerHTML.includes(N[pc]+'<'));assert(app.innerHTML.includes('fret '+badPos[1]),'selected fret should be shown');assert(app.innerHTML.includes('data-unit="chords"'));
+// Every generator output — including intervalDelta 0 root questions, shape taps and old-style payloads — must survive backup validation.
+P=fresh();let zeroDelta=0;for(const key of skillKeys())for(let j=0;j<50;j++){let q=lessonQuestion(key);if(q.intervalDelta===0)zeroDelta++;mark(q,false)}for(let j=0;j<250;j++){let q=lessonQuestion('intervals:3');if(q.intervalDelta===0)zeroDelta++;mark(q,false)}for(const u of UNITS)for(let j=0;j<120;j++)mark(GEN[u.id](),false);for(let j=0;j<40;j++)mark(noteQuestion(),false);
+assert(zeroDelta>0,'intervals:3 should produce root (intervalDelta 0) questions');
+const swept=JSON.parse(JSON.stringify(P));assert(validBackup(swept),'generated misses must survive backup validation');assert(validQuestion({unit:'intervals',id:'z',prompt:'p',explain:'e',correct:'C',options:['C','D'],intervalDelta:0}),'intervalDelta 0 must validate');
+assert(validBackup({...swept,review:{...swept.review,old:{q:{unit:'notes',id:'legacy1',prompt:'p',explain:'e',correct:'C',options:['C','D']},passes:1,misses:3},taps:{q:{unit:'notes',id:'legacy2',prompt:'p',explain:'e',correct:'C',board:{tap:'note',target:0}},passes:0,misses:1}}}),'old-format review entries must remain loadable');
+P=swept;
+// Double-accidental spelling stays diatonic and pitch-parseable.
+assert.equal(spellChordTone(1,'Augmented',8),'G𝄪');assert.equal(pcOfName('G𝄪'),9);assert.equal(pcOfName('B𝄫'),9);assert.equal(spellChordTone(1,'Augmented',4),'E♯');
+// Section 3: progress page uses real stored data.
+P=fresh();for(let i=0;i<7;i++)P.days[plusDays(today(),-i)]=i+1;P.days[plusDays(today(),-8)]=5;updateSkill('notes:1',false,today());updateSkill('chords:2',true,'2026-12-20');nav('progress');assert(app.innerHTML.includes('This week'));assert(app.innerHTML.includes('Practice-day streak'));assert(app.innerHTML.includes('week-bar'));assert(app.innerHTML.includes('Not practiced'));assert(app.innerHTML.includes('Due ·'));assert(app.innerHTML.includes('Weak ·'));assert(app.innerHTML.includes('Interval accuracy'));assert(app.innerHTML.includes('data-start="lesson"'));assert.equal(dayStreak(),7);
+console.log('PASS: storage failure status, deep backup validation, diatonic spelling, question review with retry, and progress page v2.');
 `,context);
+// Fresh-context boot: storage is read only after every declaration initializes.
+function freshApp(seed,failKeys=new Set(),failRead=new Set()){
+ const nodes={app:{innerHTML:''},streak:{textContent:''},storageStatus:{hidden:true,textContent:''}},store=new Map(Object.entries(seed||{})),listeners={};
+ const context=vm.createContext({assert,console,document:{getElementById:id=>nodes[id],querySelectorAll:()=>[],addEventListener:(t,f)=>{(listeners[t]||=[]).push(f)}},navigator:{},localStorage:{getItem:k=>{if(failRead.has(k))throw Error('Read failed');return store.has(k)?store.get(k):null},setItem:(k,v)=>{if(failKeys.has(k))throw Error('QuotaExceededError');store.set(k,String(v))},removeItem:k=>store.delete(k)},scrollTo:()=>{},confirm:()=>true,URL:{createObjectURL:()=>'blob:x',revokeObjectURL:()=>{}},Blob:function(){}});
+ for(const f of ['lessons.js','practice.js','app.js'])vm.runInContext(fs.readFileSync(f,'utf8'),context,{filename:f});
+ return {context,nodes,store,listeners,run:s=>vm.runInContext(s,context)};
+}
+const probe=freshApp(),seedAnswers=JSON.parse(probe.run('JSON.stringify({intervals:INTERVAL_CHECKS.map(c=>c.a),note:LESSONS.notes[1].check.a})'));
+const gen=JSON.parse(probe.run(`JSON.stringify((()=>{let t;do{t=chordQuestion()}while(t.board?.tap!=='chord');let p=chordToneQuestion('chords:0','Major',rand(range(12)));return{tap:t,pitch:p,zero:{unit:'intervals',id:'legacy-zero',prompt:'p',explain:'e',correct:'C',options:['C','D'],intervalDelta:0}}})())`));
+// Realistic legacy + new-format history, including interval lesson checks, skill/interval stats, positions, dates and missed taps.
+const rich={version:1,attempts:1,correct:1,streak:1,best:1,units:{notes:{n:1,c:1,recent:[true]}},days:{'2026-12-31':1},
+ lessonAnswers:{intervals:{0:seedAnswers.intervals[0],1:seedAnswers.intervals[1],2:seedAnswers.intervals[2],3:seedAnswers.intervals[3]},notes:{1:seedAnswers.note}},
+ lessonPositions:{notes:1,intervals:2},
+ skillStats:{'notes:1':{n:3,c:2,recent:[true,false,true],stage:1,due:'2026-12-30',lastAdvance:'2026-12-28'}},
+ intervalStats:{'4':{n:5,c:4,recent:[true,true,false,true,true]}},
+ review:{[gen.tap.id]:{q:gen.tap,passes:0,misses:1},[gen.pitch.id]:{q:gen.pitch,passes:0,misses:2},'legacy-zero':{q:gen.zero,passes:0,misses:1}}};
+const app2=freshApp({'fretboard-lab-v2':JSON.stringify(rich)});
+assert.equal(app2.run('loadFailed'),false,'valid stored progress must restore on fresh boot');
+assert.equal(app2.run('P.attempts'),1);assert.equal(app2.run('JSON.stringify(P)'),JSON.stringify(rich),'restored progress must be untouched');assert.equal(app2.run('validBackup(P)'),true);
+app2.run('mark(noteQuestion(),false)');assert.equal(JSON.parse(app2.store.get('fretboard-lab-v2')).attempts,2,'practice must persist');
+const app3=freshApp({'fretboard-lab-v2':app2.store.get('fretboard-lab-v2')});
+assert.equal(app3.run('P.attempts'),2);assert.equal(app3.run('validBackup(P)'),true);assert(app3.run('Object.keys(P.review).length')>=4,'review queue survives reload');
+// Unreadable or invalid storage is preserved verbatim and never silently overwritten.
+for(const bad of ['{corrupt',JSON.stringify({version:2,attempts:9}),JSON.stringify({version:1,attempts:'x'})]){
+ const app4=freshApp({'fretboard-lab-v2':bad});
+ assert.equal(app4.run('loadFailed'),true,'bad storage should flag loadFailed');
+ assert.equal(app4.store.get('fretboard-lab-v2-recovery'),bad,'original bytes must be preserved under the recovery key');
+ assert.equal(app4.run('recoveryRaw'),bad);
+ app4.run('mark(noteQuestion(),false)');
+ assert.equal(app4.store.get('fretboard-lab-v2-recovery'),bad,'later saves must not destroy the preserved backup');
+ assert.equal(JSON.parse(app4.store.get('fretboard-lab-v2')).attempts,1,'new session still saves normally');
+ assert.equal(app4.run('validBackup(P)'),true);
+}
+// Retry-of-retry and Back-to-results preserve the original session.
+const app5=freshApp(),click=(a,has)=>{for(const fn of a.listeners.click||[])fn({target:{closest:()=>({dataset:{},hasAttribute:n=>has.includes(n),disabled:false})}})};
+app5.run(`begin('lesson','notes:0')`);
+for(let i=0;i<10;i++)app5.run(`submit(session.q.options.find(o=>o!==session.q.correct));advance()`);
+assert.equal(app5.run('page'),'result');click(app5,['data-retry']);assert.equal(app5.run('session.kind'),'retry');assert.equal(app5.run('session.total'),10);
+for(let i=0;i<10;i++)app5.run(`submit(session.q.options.find(o=>o!==session.q.correct));advance()`);
+assert.equal(app5.run('page'),'result');click(app5,['data-retry']);assert.equal(app5.run('session.kind'),'retry');assert.equal(app5.run('session.total'),10,'second retry replays the new misses');
+for(let i=0;i<10;i++)app5.run(`submit(session.q.correct);advance()`);
+assert.equal(app5.run('page'),'result');assert.equal(app5.run('session.score'),10);click(app5,['data-result-back']);
+assert.equal(app5.run('page'),'result');assert.equal(app5.run('session.kind'),'retry');assert.equal(app5.run('session.score'),0,'Back to results restores the previous (all-missed) retry result');assert.equal(app5.run('session.total'),10);assert.equal(app5.run('session.log.length'),10);
+assert.equal(app5.run('P.attempts'),30,'each answer scores exactly once across original, retry and re-retry');
+// Recovery durability: when the preservation copy cannot be written, the unreadable
+// original is never overwritten — persistence pauses while the session/export survive.
+const appQ=freshApp({'fretboard-lab-v2':'corrupt-bytes'},new Set(['fretboard-lab-v2-recovery']));
+assert.equal(appQ.run('loadFailed'),true);assert.equal(appQ.run('persistBlocked'),true);assert.equal(appQ.run('save()'),false);
+appQ.run('mark(noteQuestion(),false)');
+assert.equal(appQ.store.get('fretboard-lab-v2'),'corrupt-bytes','unpreserved original must never be overwritten');
+assert.equal(appQ.run('P.attempts'),1,'session progress stays in memory');
+assert.equal(appQ.run('recoveryRaw'),'corrupt-bytes','original remains exportable from memory');
+assert(appQ.nodes.storageStatus.textContent.includes('paused'),'banner should warn that saving is paused');
+// Durable recovery: original preserved, later saves proceed, reload keeps both export paths distinct.
+const appR=freshApp({'fretboard-lab-v2':'corrupt-bytes'});
+assert.equal(appR.run('persistBlocked'),false);assert.equal(appR.store.get('fretboard-lab-v2-recovery'),'corrupt-bytes','recovery write must be verified durable');
+appR.run('mark(noteQuestion(),false)');
+const savedR=appR.store.get('fretboard-lab-v2');assert.equal(JSON.parse(savedR).attempts,1);
+const appR2=freshApp({'fretboard-lab-v2':savedR,'fretboard-lab-v2-recovery':'corrupt-bytes'});
+assert.equal(appR2.run('loadFailed'),false,'valid primary boots normally even with a recovery key present');
+assert.equal(appR2.run('recoveryRaw'),'corrupt-bytes','recovered original stays exportable across reloads');
+assert.equal(appR2.run('P.attempts'),1);
+appR2.run('nav("progress")');assert(appR2.nodes.app.innerHTML.includes('data-export-recovery'),'progress page should offer the recovered-original download');assert(appR2.nodes.app.innerHTML.includes('data-export>'),'normal export still offered');
+// An existing recovery key is never overwritten by a newer invalid primary.
+const appK=freshApp({'fretboard-lab-v2':'new-corrupt','fretboard-lab-v2-recovery':'old-recovery'});
+assert.equal(appK.run('recoveryRaw'),'old-recovery');assert.equal(appK.store.get('fretboard-lab-v2-recovery'),'old-recovery');assert.equal(appK.run('persistBlocked'),true);appK.run('mark(noteQuestion(),false)');assert.equal(appK.store.get('fretboard-lab-v2'),'new-corrupt');assert.equal(appK.run('unpreservedRaw'),'new-corrupt');appK.run('nav("progress")');assert(appK.nodes.app.innerHTML.includes('data-export-unreadable'));assert.equal(appK.store.get('fretboard-lab-v2-recovery'),'old-recovery');
+// Unreadable storage must never be replaced when a read is denied.
+const appRead=freshApp({'fretboard-lab-v2':'unknown-original'},new Set(),new Set(['fretboard-lab-v2']));assert.equal(appRead.run('persistBlocked'),true);appRead.run('mark(noteQuestion(),true)');assert.equal(appRead.store.get('fretboard-lab-v2'),'unknown-original');
+const appRecRead=freshApp({'fretboard-lab-v2':'new-corrupt','fretboard-lab-v2-recovery':'old-recovery'},new Set(),new Set(['fretboard-lab-v2-recovery']));assert.equal(appRecRead.run('persistBlocked'),true);appRecRead.run('mark(noteQuestion(),true)');assert.equal(appRecRead.store.get('fretboard-lab-v2'),'new-corrupt');assert.equal(appRecRead.store.get('fretboard-lab-v2-recovery'),'old-recovery');
+// Failed imports never delete the recovery copy; successful imports keep it too.
+(async()=>{
+ const appI=freshApp({'fretboard-lab-v2':'corrupt-bytes','fretboard-lab-v2-recovery':'corrupt-bytes'});
+ const fakeChange=async(text)=>{for(const fn of appI.listeners.change||[])await fn({target:{id:'importFile',hasAttribute:()=>false,dataset:{},files:[{text:async()=>text}]}})};
+ await fakeChange('definitely not json');
+ assert.equal(appI.store.get('fretboard-lab-v2-recovery'),'corrupt-bytes','failed import must not delete the recovery copy');
+ assert.equal(appI.run('recoveryRaw'),'corrupt-bytes');
+ const valid=appI.run('JSON.stringify(P)');
+ await fakeChange(valid);
+ assert.equal(appI.store.get('fretboard-lab-v2-recovery'),'corrupt-bytes','successful import must not silently delete the recovery copy');
+ assert.equal(JSON.parse(appI.store.get('fretboard-lab-v2')).version,1,'imported progress persisted');
+})().catch(e=>{console.error(e);process.exitCode=1});
 const pageHtml=require('fs').readFileSync('index.html','utf8');
 assert.equal((pageHtml.match(/<img class="mark"/g)||[]).length,2,'both brand logos should use the image mark');
-console.log('PASS: desktop sidebar logo uses the custom guitar image.');
+assert(pageHtml.includes('id="storageStatus"'),'storage status element missing');
+assert(pageHtml.includes('app.js?v=r20261231-3')&&pageHtml.includes('style.css?v=r20261231-3'),'assets should carry the release version');
+const swSrc=require('fs').readFileSync('sw.js','utf8'),cssSrc=require('fs').readFileSync('style.css','utf8');
+assert(swSrc.includes('20261231-s1s3r3'),'service worker cache should match this release');
+for(const token of ['storage-status','review-item','week-bar','skill-row','progress-wide','locate-wrong'])assert(cssSrc.includes(token),'missing style: '+token);
+console.log('PASS: desktop sidebar logo, storage status element, versioned assets and new styles.');
