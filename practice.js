@@ -142,9 +142,9 @@ function resultActions(){let missed=(session.log||[]).filter(e=>!e.ok).length,pr
 function resumeLesson(key){let [id,i]=key.split(':');startGuided(id);if(id==='intervals')changeIntervalStep(Number(i));else changeGuidedStep(Number(i))}
 function validPracticeData(d){
  for(const [k,r] of Object.entries(d.skillStats||{})){
-  if(!skillKeys().includes(k)||!r||!Number.isSafeInteger(r.n)||r.n<1||!Number.isSafeInteger(r.c)||r.c<0||r.c>r.n||!Array.isArray(r.recent)||!r.recent.length||r.recent.length>10||r.recent.some(x=>typeof x!=='boolean')||!Number.isInteger(r.stage)||r.stage<0||r.stage>=REVIEW_DAYS.length||typeof r.due!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(r.due)||!(r.lastAdvance==null||validDate(r.lastAdvance)))return false;
+  if(!skillKeys().includes(k)||!r||!Number.isSafeInteger(r.n)||r.n<1||!Number.isSafeInteger(r.c)||r.c<0||r.c>r.n||!Array.isArray(r.recent)||!r.recent.length||r.recent.length>20||r.recent.some(x=>typeof x!=='boolean')||!Number.isInteger(r.stage)||r.stage<0||r.stage>=REVIEW_DAYS.length||typeof r.due!=='string'||!validDate(r.due)||!(r.lastAdvance==null||validDate(r.lastAdvance)))return false;
  }
- for(const [k,r] of Object.entries(d.intervalStats||{}))if(!/^([1-9]|10|11)$/.test(k)||!r||!Number.isSafeInteger(r.n)||r.n<1||!Number.isSafeInteger(r.c)||r.c<0||r.c>r.n||!Array.isArray(r.recent)||!r.recent.length||r.recent.length>10||r.recent.some(x=>typeof x!=='boolean'))return false;
+ for(const [k,r] of Object.entries(d.intervalStats||{}))if(!/^([1-9]|10|11)$/.test(k)||!r||!Number.isSafeInteger(r.n)||r.n<1||!Number.isSafeInteger(r.c)||r.c<0||r.c>r.n||!Array.isArray(r.recent)||!r.recent.length||r.recent.length>20||r.recent.some(x=>typeof x!=='boolean'))return false;
  return true
 }
 
