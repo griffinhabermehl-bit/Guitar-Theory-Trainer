@@ -258,7 +258,7 @@ function studyNeck(points,first,last,strings=[5,4,3,2,1,0]){
  }
  return h+'</div>';
  };
- return last-first>7?grid(first,first+6)+grid(first+7,last):grid(first,last);
+ return range(Math.ceil((last-first+1)/7)).map(i=>grid(first+7*i,Math.min(last,first+7*i+6))).join('');
 }
 function studyExample(e){
  let visual='';
@@ -283,7 +283,7 @@ function studyExample(e){
  }else if(e.kind==='table'){
   visual='<div class="guide-table-wrap"><table class="guide-table"><thead><tr>'+e.headers.map(x=>'<th scope="col">'+safe(x)+'</th>').join('')+'</tr></thead><tbody>'+e.rows.map(row=>'<tr>'+row.map(x=>'<td>'+safe(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
  }
- return visual+'<p class="teaching-note">'+safe(e.detail)+'</p>';
+ return visual+'<p class="teaching-note">'+safe(e.detail)+'</p>'+(unitId==='caged'&&e.kind==='shape'&&!e.minor?'<details class="detail-panel" data-caged-lesson '+(atlas.cagedOpen?'open':'')+'><summary>Connect all five shapes</summary>'+cagedExplorer(e.root,guided.display,true)+'</details>':'')+(unitId==='chords'&&e.kind==='chord'?'<details class="detail-panel" data-builder-open '+(builder.open?'open':'')+'><summary>Build a chord</summary>'+chordBuilder(e.root,lessonBuilderType())+'</details>':'');
 }
 function renderGuidedLesson(){
  const unit=UNITS.find(u=>u.id===unitId),items=LESSONS[unitId],i=guided.step,l=items[i],c=l.check,v=lessonAnswers(unitId)[i],example=l.examples[guided.example];

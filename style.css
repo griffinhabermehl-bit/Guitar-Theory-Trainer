@@ -392,3 +392,25 @@
  .week-bars{gap:4px}
  .week-day>span{font-size:10px}
 }
+
+/* Section 4: progressive disclosure and unified exploration. */
+.detail-panel>summary{cursor:pointer;font-weight:700;font-size:17px;list-style-position:inside;color:var(--text);padding:4px 0;}
+.detail-panel[open]>summary{margin-bottom:14px}
+.detail-panel>summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.detail-panel .card{margin:8px 0;background:#263031}
+.practice-recommended{background:linear-gradient(135deg,#333d32,#26322d);margin-top:12px}
+.practice-shortcuts .unit{min-height:85px}
+.practice-shortcuts .unit-meta p{margin-bottom:0}
+.detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:10px}
+.detail-grid .card{margin:0}
+.release-label{font-size:12px;text-align:center;color:var(--muted);margin:20px 0;grid-column:1/-1}
+.caged-shape-list{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.caged-shape-list button{flex:1;font-size:12px;white-space:nowrap}
+.atlas-tabs button{min-width:0;font-size:clamp(11px,3vw,14px);padding-inline:3px;min-height:44px}
+.builder-grid{margin-top:12px}
+.build-fret{cursor:pointer;background:transparent;border:0;min-height:34px;color:var(--text)}
+.build-selected{background:#46564b;border-radius:8px}
+.builder-actions{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:13px}
+.speed-finish{font-size:12px;min-height:36px;padding:5px 8px}
+@media(min-width:960px){.view-practice>.practice-shortcuts,.view-practice>.detail-panel,.view-practice>.practice-recommended{grid-column:1/-1}.practice-shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:12px}.view-progress>.detail-panel{grid-column:1/-1}.view-explore>.detail-panel{grid-column:1/-1}}
+.note-toggle{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px;min-height:44px}
