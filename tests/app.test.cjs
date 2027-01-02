@@ -193,7 +193,7 @@ customQuiz.format='mc';customQuiz.difficulty='standard';
 for(const topic of ['mixed','notes','intervals','chords']){speedSettings.topic=topic;begin('speed');assert(session.deadline>Date.now());answerCurrent();advance();answerCurrent();finishSpeed();assert.equal(page,'result');assert.equal(session.total,2);assert.equal(session.score,2);assert(validBackup(P))}
 begin('speed');session.deadline=Date.now()-100;submit(session.q.correct);assert.equal(page,'result');assert.equal(session.total,0);assert(app.innerHTML.includes('No answers submitted'));
 let dailyMissed=lessonQuestion('chords:0');mark(dailyMissed,false);begin('daily');for(let i=0;i<8;i++){answerCurrent();advance()}assert.equal(session.q.id,dailyMissed.id);answerCurrent();advance();answerCurrent();advance();assert.equal(session.score,10);
-nav('progress');assert(app.innerHTML.includes('Version 2.3.2'));assert(app.innerHTML.includes('<summary>Skills</summary>'));
+nav('progress');assert(app.innerHTML.includes('Version 2.3.3'));assert(app.innerHTML.includes('<summary>Skills</summary>'));
 console.log('PASS: 288 triad combinations, CAGED explorer, chord-building for every key and quality, mixed custom quizzes, speed expiration and daily mistake integration.');
 console.log('PASS: storage failure status, deep backup validation, diatonic spelling, question review with retry, and progress page v2.');
 // Section 5: diagnostic is entirely separate from scored practice.
@@ -212,7 +212,7 @@ assert(!validBackup({...P,placement:{version:1,date:today(),answers:{'notes:2':f
 assert(!validBackup({...P,placement:{...P.placement,date:'2027-02-30'}}));
 nav('learn');assert(app.innerHTML.includes('Recommended next'));assert(app.innerHTML.includes('Open chord refresher'));
 for(const [name,root,type,frets] of OPEN_REFRESHER){const tones=[...new Set(frets.flatMap((f,i)=>f>=0?[mod(noteAt(i,f)-root)]:[]))].sort((a,b)=>a-b);assert.deepEqual(tones,CHORDS[type],name)}
-nav('progress');assert(app.innerHTML.includes('View placement results'));assert(app.innerHTML.includes('Version 2.3.2'));
+nav('progress');assert(app.innerHTML.includes('View placement results'));assert(app.innerHTML.includes('Version 2.3.3'));
 console.log('PASS: 1,920 applied questions, all 16 placement concepts, skip/retake, separate diagnostic records, adaptive recommendations, and eight open chord diagrams.');
 
 `,context);
@@ -303,9 +303,9 @@ const appRecRead=freshApp({'fretboard-lab-v2':'new-corrupt','fretboard-lab-v2-re
 const pageHtml=require('fs').readFileSync('index.html','utf8');
 assert.equal((pageHtml.match(/<img class="mark"/g)||[]).length,2,'both brand logos should use the image mark');
 assert(pageHtml.includes('id="storageStatus"'),'storage status element missing');
-assert(pageHtml.includes('app.js?v=r20270101-11')&&pageHtml.includes('style.css?v=r20270101-11'),'assets should carry the release version');
+assert(pageHtml.includes('app.js?v=r20270101-12b')&&pageHtml.includes('style.css?v=r20270101-12b'),'assets should carry the release version');
 const swSrc=require('fs').readFileSync('sw.js','utf8'),cssSrc=require('fs').readFileSync('style.css','utf8');
-assert(swSrc.includes('20270101-s11r1'),'service worker cache should match this release');
+assert(swSrc.includes('20270101-s12r2'),'service worker cache should match this release');
 for(const token of ['storage-status','review-item','week-bar','skill-row','progress-wide','locate-wrong'])assert(cssSrc.includes(token),'missing style: '+token);
 console.log('PASS: desktop sidebar logo, storage status element, versioned assets and new styles.');
 
@@ -395,9 +395,9 @@ rewardsApp.run(`
 assert.equal(rewardXP(),185);assert.equal(rewardLevel().i,2);assert.equal(pendingTrophies().length,2);
 assert.equal(trophyDefs.length,34);assert.equal(new Set(trophyDefs.map(t=>t.id)).size,trophyDefs.length);
 assert.equal((roadmapMarkup().match(/data-unit=/g)||[]).length,8);assert(!roadmapMarkup().includes('disabled'));
-openChest('correct-1');assert.equal(page,'chest');assert.equal(rewardData().opened.length,0);
-tapChest();tapChest();assert.equal(page,'chest');assert.equal(chestTaps,2);assert.equal(rewardData().opened.length,0);
-tapChest();assert.equal(page,'trophy-detail');assert.equal(rewardData().opened.length,1);
+openChest('correct-1');assert.equal(page,'chest');assert.equal(rewardData().opened.length,0);assert(app.innerHTML.includes('chest-ceremony'));assert(app.innerHTML.includes('5 taps left'));tapChest();nav('trophies');assert(!tapChest());assert.equal(rewardData().opened.length,0);openChest('correct-1');assert.equal(chestTaps,0);
+for(let i=0;i<4;i++)tapChest();assert.equal(page,'chest');assert.equal(chestTaps,4);assert(app.innerHTML.includes('One more tap!'));assert.equal(rewardData().opened.length,0);
+tapChest();assert.equal(page,'trophy-detail');assert.equal(rewardData().opened.length,1);assert(app.innerHTML.includes('ceremony-revealed'));
 assert.equal(tapChest(),false);assert.equal(rewardData().opened.length,1);assert.equal(rewardXP(),185);
 assert(shareMessage('gift').includes('guitar you got me'));assert(shareMessage('milestone').includes('First Note'));
 const q=fretQuestion('notes:0',0,5);mark(q,true);assert.equal(rewardXP(),190);assert.equal(reportData().tracked,1);assert.equal(reportData().c,1);
@@ -408,14 +408,14 @@ for(const t of GUITAR_TASKS){assert(t.opts.includes(t.a));labId=t.id;labAnswer=t
 assert.equal(rewardData().tasks.length,10);assert.equal(rewardXP(),415);assert.equal(P.attempts,44);
 P.days={};for(let i=2;i<=4;i++)P.days[plusDays(today(),-i)]=1;syncRewards();assert.equal(freezeBalance(),1);assert.equal(freezeDate(),plusDays(today(),-1));assert(useFreeze());assert(!useFreeze());assert.equal(dayStreak(),3);assert.equal(freezeBalance(),0);
 assert(validBackup(P));assert(!validRewards({...P.rewards,opened:['not-a-trophy']}));assert(!validRewards({...P.rewards,tasks:['bogus']}));
-nav('trophies');assert(app.innerHTML.includes('Your trophy case'));nav('guitar-labs');assert(app.innerHTML.includes('Guitar labs'));nav('share-progress');assert(app.innerHTML.includes('Save share card (PNG)'));nav('progress');assert(app.innerHTML.includes('Last 7 days'));assert(app.innerHTML.includes('Version 2.3.2'));
+nav('trophies');assert(app.innerHTML.includes('Your trophy case'));nav('guitar-labs');assert(app.innerHTML.includes('Guitar labs'));nav('share-progress');assert(app.innerHTML.includes('Save share card (PNG)'));nav('progress');assert(app.innerHTML.includes('Last 7 days'));assert(app.innerHTML.includes('Version 2.3.3'));
 `);
 const rewardReload=freshApp({'fretboard-lab-v2':rewardsApp.store.get('fretboard-lab-v2')});
 assert.equal(rewardReload.run('rewardData().opened.length'),1);
 assert.equal(rewardReload.run('rewardData().tasks.length'),10);
 assert.equal(rewardReload.run('freezeBalance()'),0);
 assert.equal(rewardReload.run('P.attempts'),44);
-console.log('PASS: legacy XP migration, 34 trophy definitions, three-tap opening, permanent non-duplicated rewards, 10 guitar labs, freeze bridging, weekly data, sharing screens, and persisted state.');
+console.log('PASS: legacy XP migration, 34 trophy definitions, five-tap opening, permanent non-duplicated rewards, 10 guitar labs, freeze bridging, weekly data, sharing screens, and persisted state.');
 
 const questApp=freshApp({'fretboard-lab-v2':JSON.stringify({version:1,attempts:0,correct:0,streak:0,best:0,days:{},units:{},review:{}})});
 questApp.run(`
@@ -423,11 +423,11 @@ assert.equal(monthPoints(),0);
 for(let i=0;i<5;i++)mark(earQuestion(),true);
 for(let i=0;i<5;i++)mark(fretQuestion('notes:0',0,5),true);
 assert.equal(monthPoints(),3);assert.equal(questProgress().days[today()].earned.length,3);assert.equal(pendingQuestChests().length,3);
-const id=questChestId(today(),0),base=rewardXP();assert(openQuestChest(id));assert.equal(page,'quest-chest');tapQuestChest();tapQuestChest();assert.equal(rewardXP(),base);tapQuestChest();assert.equal(page,'quest-reveal');assert.equal(rewardXP(),base+10);assert(!tapQuestChest());assert(!openQuestChest(id));assert.equal(monthPoints(),3);
+const id=questChestId(today(),0),base=rewardXP();assert(openQuestChest(id));assert.equal(page,'quest-chest');assert(app.innerHTML.includes('ceremony-quest'));tapQuestChest();nav('quests');assert(!tapQuestChest());assert(openQuestChest(id));assert.equal(questChestTaps,0);for(let i=0;i<4;i++)tapQuestChest();assert.equal(rewardXP(),base);assert(app.innerHTML.includes('One more tap!'));tapQuestChest();assert.equal(page,'quest-reveal');assert(app.innerHTML.includes('ceremony-revealed'));assert.equal(rewardXP(),base+10);assert(!tapQuestChest());assert(!openQuestChest(id));assert.equal(monthPoints(),3);
 assert.equal(questProgress().days[today()].opened.length,1);assert.equal(pendingQuestChests().length,2);
 const p=questProgress(),month=monthKey(),[sample,sample2]=range(31).map(i=>month+'-'+String(i+1).padStart(2,'0')).filter(d=>validDate(d)&&d!==today());
 p.days[sample]={goal:10,third:'variety',earned:[0,1,2],opened:[]};p.days[sample2]={goal:10,third:'review',earned:[0,1,2],opened:[]};
-assert.equal(monthPoints(),9);let mid=monthChestId(month,0);assert(openQuestChest(mid));tapQuestChest();tapQuestChest();tapQuestChest();assert.equal(rewardXP(),base+60);assert(!openQuestChest(mid));
+assert.equal(monthPoints(),9);let mid=monthChestId(month,0);assert(openQuestChest(mid));for(let i=0;i<5;i++)tapQuestChest();assert.equal(rewardXP(),base+60);assert(!openQuestChest(mid));
 const currentWeek=weekStart();assert.equal(weekCorrect(currentWeek),10);assert.equal(p.rank.level,0);syncRank(plusDays(currentWeek,7));assert.equal(p.rank.level,1);assert(p.rank.last.advanced);syncRank(plusDays(currentWeek,7));assert.equal(p.rank.level,1);
 assert(validQuestProgress(p));save();nav('quests');assert(app.innerHTML.includes('Monthly challenge')||app.innerHTML.includes('MONTHLY CHALLENGE'));assert(app.innerHTML.includes('Daily quests'));nav('ranks');assert(app.innerHTML.includes('Silver rank'));assert(app.innerHTML.includes('No live opponents'));assert(!validQuestProgress({...p,monthOpened:['month:'+month+':2']}));
 `);
