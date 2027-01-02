@@ -653,3 +653,25 @@ body:has(.view-onboarding) .onboarding{min-height:calc(100dvh - 100px)}
 @media(min-width:960px){.view-learn>.daily-chests,.view-progress>.rank-summary{grid-column:1/-1;margin:0}.rank-track{justify-content:space-between;min-width:100%}.rank-step{width:100px}}
 @media(max-width:360px){.daily-chest-row{grid-template-columns:minmax(0,1fr) 66px;gap:8px}.quest-case{width:58px;height:46px}.quest-case.case-large{width:225px;height:165px}}
 @media(prefers-reduced-motion:reduce){.quest-open-art{animation:none}.quest-progress i{transition:none}}
+
+/* Guitar Lab marks: warm, distinct workshop colors and purpose-built pictograms. */
+.lab-mark{--mark-ink:#e9bd83;--mark-bg:#41392f;--mark-border:#675139;position:relative;display:grid;place-items:center;flex:none;width:56px;height:56px;border:1px solid var(--mark-border);border-radius:15px;background:var(--mark-bg);color:var(--mark-ink);box-shadow:inset 0 1px 0 #ffffff0b,inset 0 -2px 0 #00000018}
+.lab-mark svg{display:block;width:40px;height:40px}
+.lab-mark-blue{--mark-ink:#a4d2dc;--mark-bg:#293d46;--mark-border:#42616e}
+.lab-mark-terracotta{--mark-ink:#edb29a;--mark-bg:#46342e;--mark-border:#705047}
+.lab-mark-bronze{--mark-ink:#e4bc8a;--mark-bg:#45382d;--mark-border:#6d5136}
+.lab-mark-sage{--mark-ink:#b0d6af;--mark-bg:#304138;--mark-border:#4e6855}
+.lab-mark-olive{--mark-ink:#d3d8a2;--mark-bg:#3c4131;--mark-border:#606648}
+.lab-mark-indigo{--mark-ink:#b9c7f3;--mark-bg:#353c53;--mark-border:#505d81}
+.lab-mark-rose{--mark-ink:#e9bbca;--mark-bg:#47343e;--mark-border:#6d4d60}
+.lab-mark-honey{--mark-ink:#f3d48e;--mark-bg:#493d27;--mark-border:#75613b}
+.lab-mark-plum{--mark-ink:#d9c1e9;--mark-bg:#40354b;--mark-border:#655275}
+.lab-mark-complete{position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;display:grid;place-items:center;border:2px solid var(--panel);border-radius:50%;background:#a0d8a7;color:#183021;font-size:12px;line-height:1;font-weight:800}
+.lab-grid .unit-meta p{margin-bottom:0}
+.lab-detail-heading{display:flex;align-items:center;gap:16px;margin:12px 0 20px}
+.lab-detail-heading h1{margin:0 0 4px}
+.lab-detail-heading .intro{margin:0}
+.lab-detail-heading .lab-mark{width:68px;height:68px;border-radius:18px}
+.lab-detail-heading .lab-mark svg{width:49px;height:49px}
+@media(min-width:700px){.lab-grid .lab-mark{width:64px;height:64px;border-radius:17px}.lab-grid .lab-mark svg{width:46px;height:46px}}
+@media(max-width:360px){.lab-grid .lab-mark{width:49px;height:49px;border-radius:12px}.lab-grid .lab-mark svg{width:35px;height:35px}.lab-grid .unit{gap:10px;padding:12px}}

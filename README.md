@@ -75,3 +75,7 @@ Fretboard Lab is for guitarists who already know a few chords and want to unders
 ### Version 2.3.1 — Personal guitar gift messages
 
 The Guitar gift share option uses the last completed lesson or lesson quiz, saved across app restarts, in a personal text message without stats or an automatically attached link. Existing achievement and challenge sharing options are unchanged.
+
+### Version 2.3.2 — Guitar Lab icon set
+
+Ten unique illustrated marks distinguish the lab exercises, with matching detail-page icons and a completion check overlay. All artwork is embedded locally and works offline.
