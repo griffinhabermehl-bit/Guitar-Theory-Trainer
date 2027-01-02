@@ -18,7 +18,7 @@ function updateSkill(key,ok,day=today()){
 }
 function updateInterval(delta,ok){if(!Number.isInteger(delta)||delta<1||delta>11)return;P.intervalStats ||= {};const old=P.intervalStats[delta]||{n:0,c:0,recent:[]};P.intervalStats[delta]={n:old.n+1,c:old.c+Number(ok),recent:[...old.recent,ok].slice(-10)}}
 function dueSkills(day=today()){return skillKeys().filter(k=>{let r=skillRecord(k);return r.n>0&&r.due&&r.due<=day}).sort((a,b)=>skillRecord(a).due.localeCompare(skillRecord(b).due)||weakness(b)-weakness(a))}
-function weakness(k){const r=skillRecord(k);if(!r.n)return 1.8;const recent=r.recent,miss=recent.filter(x=>!x).length;return 1+4*(miss/recent.length)+(recent.at(-1)===false?1.7:0)}
+function weakness(k){const r=skillRecord(k);if(!r.n)return P.placement?.answers[k]===false?3.6:P.placement?.answers[k]===true?1.1:1.8;const recent=r.recent,miss=recent.filter(x=>!x).length;return 1+4*(miss/recent.length)+(recent.at(-1)===false?1.7:0)}
 function weakestSkills(){return skillKeys().filter(k=>{let r=skillRecord(k);return r.n>0&&r.recent.some(x=>!x)}).sort((a,b)=>weakness(b)-weakness(a))}
 function weightedPick(items,weight){let w=items.map(weight),total=w.reduce((a,b)=>a+b,0),p=Math.random()*total;for(let i=0;i<items.length;i++){p-=w[i];if(p<=0)return items[i]}return items.at(-1)}
 function chooseSkill(keys,counts={}){return weightedPick(keys,k=>weakness(k)/(1+(counts[k]||0)*1.7))}
@@ -51,6 +51,7 @@ function triadExample(key,r,minor,set,ask){let fs=makeTriad(r,minor,set);if(!fs)
 const ROMANS=['I','ii','iii','IV','V','vi','vii°'],QUALITIES=['major','minor','minor','major','major','minor','diminished'];
 function keyChord(key,r,idx){const a=spellScaleTone(r,'Major',SCALES.Major[idx])+' '+QUALITIES[idx];return mc(key,'What is the '+ROMANS[idx]+' chord in '+N[r]+' major?',a,SCALES.Major.map((d,i)=>spellScaleTone(r,'Major',d)+' '+QUALITIES[i]),'The '+ROMANS[idx]+' is based on scale degree '+(idx+1)+' and is '+a+'.')}
 function lessonQuestion(key){
+ if(PLACEMENT_KEYS.includes(key)&&Math.random()<.18)return applicationQuestion(key);
  const [unit,ix]=key.split(':');if(Math.random()<.08){let c=unit==='intervals'?INTERVAL_CHECKS[Number(ix)]:LESSONS[unit][Number(ix)].check;return mc(key,c.q,c.a,c.opts,c.why)}
 
  const [id,step]=key.split(':'),i=Number(step),r=rand(range(12)),f=rand(range(13)),s=rand(range(6)),v=Math.random();
