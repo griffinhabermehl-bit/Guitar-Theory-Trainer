@@ -88,3 +88,6 @@ All trophy, daily-quest and monthly-milestone cases now use a full-screen five-t
 - Responsive Vintage Acoustic shell, accessible navigation icons, open learning path and clearer labels.
 - Daily 5, saved questions, favorites, and the ten latest completed sessions are local-first and included in backups.
 - Opt-in sound and vibration feedback (device support varies); level and streak milestone celebrations. No cloud sync or friend challenges.
+
+### Version 3.1.0 — Five-position scale course
+Choose any scale and key. Learn each of five linked regions, drill the four adjacent connections, then combine three, four and all five. Practice notes in both directions and shared notes along a selected string. Other scales add their extra notes to the matching pentatonic skeleton. Multiple-choice pentatonic practice now covers all positions and shared fret connections.
