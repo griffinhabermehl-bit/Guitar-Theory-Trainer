@@ -8,6 +8,7 @@ vm.runInContext(fs.readFileSync('habit.js','utf8'),context);
 vm.runInContext(fs.readFileSync('study.js','utf8'),context);
 vm.runInContext(fs.readFileSync('rewards.js','utf8'),context);
 vm.runInContext(fs.readFileSync('quests.js','utf8'),context);
+vm.runInContext(fs.readFileSync('improv.js','utf8'),context);
 vm.runInContext(fs.readFileSync('app.js','utf8'),context);
 vm.runInContext(`
 for(let shape of Object.keys(SHAPES))for(let root=0;root<12;root++){
@@ -193,7 +194,7 @@ customQuiz.format='mc';customQuiz.difficulty='standard';
 for(const topic of ['mixed','notes','intervals','chords']){speedSettings.topic=topic;begin('speed');assert(session.deadline>Date.now());answerCurrent();advance();answerCurrent();finishSpeed();assert.equal(page,'result');assert.equal(session.total,2);assert.equal(session.score,2);assert(validBackup(P))}
 begin('speed');session.deadline=Date.now()-100;submit(session.q.correct);assert.equal(page,'result');assert.equal(session.total,0);assert(app.innerHTML.includes('No answers submitted'));
 let dailyMissed=lessonQuestion('chords:0');mark(dailyMissed,false);begin('daily');for(let i=0;i<8;i++){answerCurrent();advance()}assert.equal(session.q.id,dailyMissed.id);answerCurrent();advance();answerCurrent();advance();assert.equal(session.score,10);
-nav('progress');assert(app.innerHTML.includes('Version 3.1.0'));assert(app.innerHTML.includes('<summary>Skills</summary>'));
+nav('progress');assert(app.innerHTML.includes('Version 3.2.0'));assert(app.innerHTML.includes('<summary>Skills</summary>'));
 console.log('PASS: 288 triad combinations, CAGED explorer, chord-building for every key and quality, mixed custom quizzes, speed expiration and daily mistake integration.');
 console.log('PASS: storage failure status, deep backup validation, diatonic spelling, question review with retry, and progress page v2.');
 // Section 5: diagnostic is entirely separate from scored practice.
@@ -212,7 +213,7 @@ assert(!validBackup({...P,placement:{version:1,date:today(),answers:{'notes:2':f
 assert(!validBackup({...P,placement:{...P.placement,date:'2027-02-30'}}));
 nav('learn');assert(app.innerHTML.includes('RECOMMENDED LESSON'));assert(app.innerHTML.includes('Open chord refresher'));
 for(const [name,root,type,frets] of OPEN_REFRESHER){const tones=[...new Set(frets.flatMap((f,i)=>f>=0?[mod(noteAt(i,f)-root)]:[]))].sort((a,b)=>a-b);assert.deepEqual(tones,CHORDS[type],name)}
-nav('progress');assert(app.innerHTML.includes('View assessment results'));assert(app.innerHTML.includes('Version 3.1.0'));
+nav('progress');assert(app.innerHTML.includes('View assessment results'));assert(app.innerHTML.includes('Version 3.2.0'));
 console.log('PASS: 1,920 applied questions, all 16 placement concepts, skip/retake, separate diagnostic records, adaptive recommendations, and eight open chord diagrams.');
 
 `,context);
@@ -220,7 +221,7 @@ console.log('PASS: 1,920 applied questions, all 16 placement concepts, skip/reta
 function freshApp(seed,failKeys=new Set(),failRead=new Set()){
  const nodes={app:{innerHTML:''},streak:{textContent:''},storageStatus:{hidden:true,textContent:''}},store=new Map(Object.entries(seed||{})),listeners={};
  const context=vm.createContext({assert,console,document:{getElementById:id=>nodes[id],querySelectorAll:()=>[],addEventListener:(t,f)=>{(listeners[t]||=[]).push(f)}},navigator:{},localStorage:{getItem:k=>{if(failRead.has(k))throw Error('Read failed');return store.has(k)?store.get(k):null},setItem:(k,v)=>{if(failKeys.has(k))throw Error('QuotaExceededError');store.set(k,String(v))},removeItem:k=>store.delete(k)},scrollTo:()=>{},confirm:()=>true,URL:{createObjectURL:()=>'blob:x',revokeObjectURL:()=>{}},Blob:function(){}});
- for(const f of ['lessons.js','practice.js','learning.js','habit.js','study.js','rewards.js','quests.js','app.js'])vm.runInContext(fs.readFileSync(f,'utf8'),context,{filename:f});
+ for(const f of ['lessons.js','practice.js','learning.js','habit.js','study.js','rewards.js','quests.js','improv.js','app.js'])vm.runInContext(fs.readFileSync(f,'utf8'),context,{filename:f});
  return {context,nodes,store,listeners,run:s=>vm.runInContext(s,context)};
 }
 const placementApp=freshApp();placementApp.run("beginPlacement();for(let i=0;i<16;i++){placementChoose(i===0?PLACEMENT_UNKNOWN:placementSession.questions[i].correct);placementNext()}");
@@ -303,9 +304,9 @@ const appRecRead=freshApp({'fretboard-lab-v2':'new-corrupt','fretboard-lab-v2-re
 const pageHtml=require('fs').readFileSync('index.html','utf8');
 assert.equal((pageHtml.match(/<img class="mark"/g)||[]).length,2,'both brand logos should use the image mark');
 assert(pageHtml.includes('id="storageStatus"'),'storage status element missing');
-assert(pageHtml.includes('app.js?v=r20270102-31a')&&pageHtml.includes('style.css?v=r20270102-31a'),'assets should carry the release version');
+assert(pageHtml.includes('app.js?v=r20270102-32a')&&pageHtml.includes('style.css?v=r20270102-32a'),'assets should carry the release version');
 const swSrc=require('fs').readFileSync('sw.js','utf8'),cssSrc=require('fs').readFileSync('style.css','utf8');
-assert(swSrc.includes('20270102-v31'),'service worker cache should match this release');
+assert(swSrc.includes('20270102-v32'),'service worker cache should match this release');
 for(const token of ['storage-status','review-item','week-bar','skill-row','progress-wide','locate-wrong'])assert(cssSrc.includes(token),'missing style: '+token);
 console.log('PASS: desktop sidebar logo, storage status element, versioned assets and new styles.');
 
@@ -408,7 +409,7 @@ for(const t of GUITAR_TASKS){assert(t.opts.includes(t.a));labId=t.id;labAnswer=t
 assert.equal(rewardData().tasks.length,10);assert.equal(rewardXP(),415);assert.equal(P.attempts,44);
 P.days={};for(let i=2;i<=4;i++)P.days[plusDays(today(),-i)]=1;syncRewards();assert.equal(freezeBalance(),1);assert.equal(freezeDate(),plusDays(today(),-1));assert(useFreeze());assert(!useFreeze());assert.equal(dayStreak(),3);assert.equal(freezeBalance(),0);
 assert(validBackup(P));assert(!validRewards({...P.rewards,opened:['not-a-trophy']}));assert(!validRewards({...P.rewards,tasks:['bogus']}));
-nav('trophies');assert(app.innerHTML.includes('Your trophy case'));nav('guitar-labs');assert(app.innerHTML.includes('Play It'));nav('share-progress');assert(app.innerHTML.includes('Save share card (PNG)'));nav('progress');assert(app.innerHTML.includes('Last 7 days'));assert(app.innerHTML.includes('Version 3.1.0'));
+nav('trophies');assert(app.innerHTML.includes('Your trophy case'));nav('guitar-labs');assert(app.innerHTML.includes('Play It'));nav('share-progress');assert(app.innerHTML.includes('Save share card (PNG)'));nav('progress');assert(app.innerHTML.includes('Last 7 days'));assert(app.innerHTML.includes('Version 3.2.0'));
 `);
 const rewardReload=freshApp({'fretboard-lab-v2':rewardsApp.store.get('fretboard-lab-v2')});
 assert.equal(rewardReload.run('rewardData().opened.length'),1);
@@ -497,3 +498,25 @@ nav('explore');atlas.tab='scale';atlas.scale='Major';atlas.root=7;resetPentatoni
 for(let j=0;j<1000;j++){const q=pentatonicQuestion('scales:2');assert(validQuestion(q));if(q.prompt.startsWith('Which fret on the ')){assert(q.explain.includes('belongs to both shapes'));assert(q.options.includes(q.correct))}}
 `,context);
 console.log('PASS: 420 correctly tuned scale regions across seven scales and twelve keys, neighboring overlaps, complete combined note maps, all 12 stages, direction, transposition and new connection quizzes.');
+vm.runInContext(`
+for(const progression of Object.keys(IMPROV_PROGRESSIONS))for(let root=0;root<12;root++)for(let position=0;position<5;position++){
+ const state={progression,root,position,bar:0};const first=improvContext(state);
+ for(let bar=0;bar<first.chords.length;bar++){
+  const ctx=improvContext({...state,bar});assert.equal(ctx.lo,first.lo);assert.equal(ctx.hi,first.hi);
+  const points=improvPoints(ctx);assert(points.length);assert(ctx.lo>=0&&ctx.hi<=24);
+  for(const p of points){assert.equal(noteAt(p.s,p.f),p.pc);assert.equal(p.inScale,SCALES[ctx.p.scale].includes(mod(p.pc-root)));assert.equal(!!p.tone,ctx.chord.tones.some(t=>t.pc===p.pc));assert.equal(pcOfName(p.name),p.pc)}
+  for(const tone of ctx.chord.tones){assert.equal(pcOfName(tone.name),tone.pc);assert(points.some(p=>p.tone?.pc===tone.pc))}
+  const arp=improvArpeggio(ctx);assert(arp.length);for(let i=1;i<arp.length;i++)assert(arp[i].pitch>arp[i-1].pitch);
+  const voices=improvVoices(ctx);assert(voices.length);for(const v of voices){assert.equal(v.from.s,v.to.s);assert(ctx.next.tones.some(t=>t.pc===v.to.pc));assert(!improvPoints(ctx,ctx.next).some(p=>p.tone&&p.s===v.from.s&&Math.abs(p.f-v.from.f)<Math.abs(v.to.f-v.from.f)))}
+ }
+ for(const mode of Object.keys(IMPROV_MODES))for(let i=0;i<3;i++){const q=improvQuestion(mode,state);assert(validQuestion(q),JSON.stringify(q));assert(q.options.includes(q.correct));assert(q.options.length>=2);if(q.pitch)assert.equal(new Set(q.options.map(pcOfName)).size,q.options.length)}
+}
+Object.assign(improv,{root:9,progression:'blues',position:0,bar:0,mode:'targets',display:'degrees',step:0,voiceIndex:0});
+const blues=improvContext();assert.equal(blues.chord.name,'A7');assert(improvPoints(blues).some(p=>p.tone?.name==='C♯'&&!p.inScale));improv.bar=4;assert.equal(improvContext().chord.name,'D7');assert(improvPoints(improvContext()).some(p=>p.tone?.name==='F♯'&&!p.inScale));
+nav('learn');assert(app.innerHTML.includes('Applied improvisation'));nav('practice');assert(app.innerHTML.includes('Applied improvisation'));nav('curriculum');assert(app.innerHTML.includes('Applied improvisation'));
+nav('improv');assert(app.innerHTML.includes('D7'));assert(app.innerHTML.includes('improv-outside'));assert(improvClick({dataset:{improvMode:'arpeggios'}}));assert(app.innerHTML.includes('Note ')||app.innerHTML.includes('note 1 /'));improvClick({dataset:{improvAction:'arp-next'}});assert.equal(improv.step,1);
+improvClick({dataset:{improvMode:'voice'}});assert(app.innerHTML.includes('Try another voice'));improvClick({dataset:{improvAction:'follow'}});assert.equal(improv.bar,6);improvChange({dataset:{improvSetting:'progression'},value:'jazz'});assert.equal(improv.bar,0);
+P=fresh();for(const mode of Object.keys(IMPROV_MODES)){begin('improv',mode);assert.equal(session.total,5);assert.equal(session.id,mode);while(page==='quiz'){assert(validQuestion(session.q));submit(session.q.correct);advance()}assert.equal(session.score,5);assert(app.innerHTML.includes('Return to improvisation'));if(session.celebration)libraryClick({dataset:{},hasAttribute:x=>x==='data-celebration-dismiss'});}
+assert.equal(P.attempts,20);assert.equal(P.library.history.length,4);assert(P.library.history.every(x=>x.title.startsWith('Improvisation')));assert(validBackup(P));
+`,context);
+console.log('PASS: 240 key/progression/position combinations, harmonic overlays, correct spellings, ordered arpeggios, nearest-tone voice leading, 2,880 valid practice questions, and all four tracked quiz sessions.');

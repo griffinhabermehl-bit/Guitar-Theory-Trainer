@@ -91,3 +91,9 @@ All trophy, daily-quest and monthly-milestone cases now use a full-screen five-t
 
 ### Version 3.1.0 — Five-position scale course
 Choose any scale and key. Learn each of five linked regions, drill the four adjacent connections, then combine three, four and all five. Practice notes in both directions and shared notes along a selected string. Other scales add their extra notes to the matching pentatonic skeleton. Multiple-choice pentatonic practice now covers all positions and shared fret connections.
+
+### Version 3.2.0 — Applied improvisation
+- Learn chord-tone targeting, arpeggios, single-voice leading and playing the changes in an unlocked, interactive lesson.
+- Explore four progressions in any of twelve keys and five fixed neck regions. Chord intervals and out-of-scale chord tones update as the harmony changes.
+- Practice five-question multiple-choice sets; answers count toward existing skills, local progress, XP, review and session history.
+- No audio detection, network connection, or account required.
