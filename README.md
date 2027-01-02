@@ -64,3 +64,10 @@ Fretboard Lab is for guitarists who already know a few chords and want to unders
 - The weekly report uses daily answer counts and newly collected accuracy evidence. Pre-update accuracy is not fabricated.
 - Two optional one-day streak protections are earned at 3 and 7 practice days; neither records a practice answer.
 - Rewards, labs and weekly evidence remain device-local and are included in backup exports. Accounts, cloud syncing, automatic push notifications and live friend leaderboards still require a future backend.
+
+### Version 2.3 — Quest cases and weekly ranks
+
+- Each daily quest earns its own collectible guitar case (10, 15 or 20 XP) and one monthly quest point. Milestones at 7, 13 and 20 points unlock additional 50, 75 and 125 XP cases. The previous all-three daily completion bonus remains.
+- Tap an earned case three times to collect it. Claims are saved once, and unopened rewards carry forward across days and months.
+- The personal weekly rank ladder runs Monday–Sunday. Copper, Silver, Gold, Emerald, Sapphire and Ebony use progressively higher weekly correct-answer targets (10 to 60). Promotion occurs at the next weekly rollover, with no demotion or lesson restrictions.
+- Rank and quest records remain local and are included in validated backups. Online league opponents and leaderboards are not enabled.
