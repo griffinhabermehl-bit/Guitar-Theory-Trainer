@@ -233,7 +233,7 @@ function readCount(id){
  return items.filter((c,i)=>answers[i]===c.a).length;
 }
 function saveLessonAnswer(id,i,value){
- P.lessonAnswers ||= {}; P.lessonAnswers[id] ||= {}; P.lessonAnswers[id][i]=value; save();
+ P.lessonAnswers ||= {}; P.lessonAnswers[id] ||= {}; P.lessonAnswers[id][i]=value; syncRewards();save();
 }
 function rememberLesson(id,i){P.lessonPositions ||= {};P.lessonPositions[id]=i;save()}
 function startGuided(id){

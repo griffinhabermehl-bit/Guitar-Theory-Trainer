@@ -11,7 +11,7 @@ const MICRO_IDEAS={
 };
 function microIdea(key){let [u,i]=key.split(':');return MICRO_IDEAS[u][Number(i)]}
 function microCheck(key){let [u,i]=key.split(':'),c=u==='intervals'?INTERVAL_CHECKS[Number(i)]:LESSONS[u][Number(i)].check;return mc(key,c.q,c.a,c.opts,c.why)}
-function lessonAction(key){return '<div class="card mini-entry"><div><h2>Learn by doing</h2><p>3 short questions with hints and worked feedback.</p></div><button class="primary" data-micro="'+safe(key)+'">Start interactive lesson</button></div>'}
+function lessonAction(key){return '<div class="card mini-entry"><div><h2>Learn by doing</h2><p>3 short questions with hints and worked feedback.</p></div><button class="primary" data-micro="'+safe(key)+'">Start interactive lesson</button>'+labLink(skillUnit(key))+'</div>'}
 function makeQueue(keys,micro=false){const used=new Set();return keys.map((key,i)=>{let q;for(let j=0;j<80;j++){q=micro&&i===0?microCheck(key):lessonQuestion(key);if(!used.has(q.id))break}used.add(q.id);return q})}
 function beginStudySession(kind,id){
  stopEar();stopSpeedTimer();
@@ -29,11 +29,11 @@ function studyQuizIntro(q){
 }
 function studyFeedback(q,answered,ok){if(!answered)return session.kind==='ear'?'Play the two notes, then choose the interval.':'Choose an answer to continue.';if(session.kind==='checkpoint')return '<b>Answer recorded.</b> Explanations unlock at the end.';return '<b>'+(ok?'Correct!':'Not quite.')+'</b>'+safe(q.explain)+(!ok&&q.skill&&microIdea(q.skill)?'<div class="feedback-rule"><b>Remember</b> '+safe(microIdea(q.skill))+'</div>':'')}
 function finishStudySession(){
- if(session.kind==='checkpoint'&&session.log.length===12){const st=studyData();let old=st.checkpoints[session.id];st.checkpoints[session.id]={date:today(),score:session.score,best:Math.max(session.score,old?.best||0)};save()}
+ if(session.kind==='checkpoint'&&session.log.length===12){const st=studyData();let old=st.checkpoints[session.id];st.checkpoints[session.id]={date:today(),score:session.score,best:Math.max(session.score,old?.best||0)};syncRewards();save()}
  if(session.kind==='micro'&&session.log.length===3&&session.log[0].ok){let [u,i]=session.id.split(':');saveLessonAnswer(u,Number(i),session.log[0].q.correct)}
 }
 function studyResultMarkup(){if(session.kind==='checkpoint')return '<div class="card"><h2>'+(session.score>=10?'Checkpoint passed':'Keep practicing')+'</h2><p>10 of 12 correct is the checkpoint target. Mastery also considers your recent practice and spaced review.</p><button class="secondary" data-page="mastery">View skill mastery</button></div>';
- if(session.kind==='micro')return '<div class="card"><h2>Interactive lesson complete</h2><p>'+ (session.log[0]?.ok?'Your lesson check is complete.':'Revisit the lesson check when you’re ready.')+' Practice answers count toward your daily goal.</p></div>';return ''}
+ if(session.kind==='micro')return '<div class="card"><h2>Interactive lesson complete</h2><p>'+ (session.log[0]?.ok?'Your lesson check is complete.':'Revisit the lesson check when you’re ready.')+' Practice answers count toward your daily goal.</p>'+labLink(skillUnit(session.id))+'</div>';return ''}
 function studyActions(){if(session.kind==='micro')return '<button class="primary" data-micro="'+safe(session.id)+'">Practice this concept again</button><button class="secondary" data-resume-lesson="'+safe(session.id)+'">Open detailed lesson</button><button class="secondary" data-page="learn">Back to Learn</button>';if(session.kind==='checkpoint')return '<button class="primary" data-page="mastery">View mastery</button><button class="secondary" data-checkpoint="'+safe(session.id)+'">Retake checkpoint</button><button class="secondary" data-page="learn">Back to Learn</button>';if(session.kind==='ear')return '<button class="primary" data-start="ear">Listen again</button><button class="secondary" data-page="practice">Practice menu</button>';return null}
 // All additional bank formats are single-answer, original educational exercises.
 const VARIETY_KEYS=['notes:1','notes:2','intervals:1','intervals:2','chords:0','chords:1','chords:2','chords:3','barre:0','barre:1','caged:1','caged:2','triads:0','triads:1','scales:0','scales:1','scales:2','scales:3','harmony:0','harmony:1','harmony:2'];
