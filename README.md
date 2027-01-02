@@ -97,3 +97,11 @@ Choose any scale and key. Learn each of five linked regions, drill the four adja
 - Explore four progressions in any of twelve keys and five fixed neck regions. Chord intervals and out-of-scale chord tones update as the harmony changes.
 - Practice five-question multiple-choice sets; answers count toward existing skills, local progress, XP, review and session history.
 - No audio detection, network connection, or account required.
+
+### Version 3.3.0 — A clearer daily learning experience
+- A single recommended lesson and five-question daily practice entry point, compact quests summary, expandable learning journey, and focused practice menu. Every lesson and advanced practice mode remains available.
+- Three-step skippable onboarding; the original optional 16-question placement assessment and profile preferences remain.
+- Full lessons start with explanations and diagrams; quick checks follow. Optional hints and a “Not sure yet” answer support mistakes and review rather than guessing. Daily practice includes an exact missed multiple-choice question when available.
+- Chord workshop: transpose movable A-family shapes into minor, suspended, add9, seventh and power chords, compare interval formulas, and practice across keys.
+- Three-note voice leading in Applied Improvisation: compare nearby complete triads on four string sets, with explicit string-by-string movements. Seventh chords are reduced to triads, not treated as full seventh-chord voicings.
+- Existing local-first progress and backup schema are unchanged.
