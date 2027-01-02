@@ -43,3 +43,6 @@ node tests/app.test.cjs
 ```
 
 It covers all lessons, quiz generators, spaced repetition, custom quizzes, backup validation, spelling, result review/retry, and the progress page.
+
+## Version 1.5.0 — find your starting point
+Fretboard Lab is for guitarists who already know a few chords and want to understand theory. Learn offers an optional 16-question placement check, with two applied questions per existing unit, a recommended next lesson based on the result and later practice, and an optional open-chord refresher. The diagnostic is deliberately separate from scored practice, mastery and streaks; it samples knowledge and never locks lessons. Results save locally with progress, are included in backups, and survive offline use. The question bank includes new applied theory scenarios and daily practice prioritizes diagnosed gaps until there is practice history. No audio or account required.
