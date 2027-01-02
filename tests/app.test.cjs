@@ -193,7 +193,7 @@ customQuiz.format='mc';customQuiz.difficulty='standard';
 for(const topic of ['mixed','notes','intervals','chords']){speedSettings.topic=topic;begin('speed');assert(session.deadline>Date.now());answerCurrent();advance();answerCurrent();finishSpeed();assert.equal(page,'result');assert.equal(session.total,2);assert.equal(session.score,2);assert(validBackup(P))}
 begin('speed');session.deadline=Date.now()-100;submit(session.q.correct);assert.equal(page,'result');assert.equal(session.total,0);assert(app.innerHTML.includes('No answers submitted'));
 let dailyMissed=lessonQuestion('chords:0');mark(dailyMissed,false);begin('daily');for(let i=0;i<8;i++){answerCurrent();advance()}assert.equal(session.q.id,dailyMissed.id);answerCurrent();advance();answerCurrent();advance();assert.equal(session.score,10);
-nav('progress');assert(app.innerHTML.includes('Version 3.0.0'));assert(app.innerHTML.includes('<summary>Skills</summary>'));
+nav('progress');assert(app.innerHTML.includes('Version 3.1.0'));assert(app.innerHTML.includes('<summary>Skills</summary>'));
 console.log('PASS: 288 triad combinations, CAGED explorer, chord-building for every key and quality, mixed custom quizzes, speed expiration and daily mistake integration.');
 console.log('PASS: storage failure status, deep backup validation, diatonic spelling, question review with retry, and progress page v2.');
 // Section 5: diagnostic is entirely separate from scored practice.
@@ -212,7 +212,7 @@ assert(!validBackup({...P,placement:{version:1,date:today(),answers:{'notes:2':f
 assert(!validBackup({...P,placement:{...P.placement,date:'2027-02-30'}}));
 nav('learn');assert(app.innerHTML.includes('RECOMMENDED LESSON'));assert(app.innerHTML.includes('Open chord refresher'));
 for(const [name,root,type,frets] of OPEN_REFRESHER){const tones=[...new Set(frets.flatMap((f,i)=>f>=0?[mod(noteAt(i,f)-root)]:[]))].sort((a,b)=>a-b);assert.deepEqual(tones,CHORDS[type],name)}
-nav('progress');assert(app.innerHTML.includes('View assessment results'));assert(app.innerHTML.includes('Version 3.0.0'));
+nav('progress');assert(app.innerHTML.includes('View assessment results'));assert(app.innerHTML.includes('Version 3.1.0'));
 console.log('PASS: 1,920 applied questions, all 16 placement concepts, skip/retake, separate diagnostic records, adaptive recommendations, and eight open chord diagrams.');
 
 `,context);
@@ -303,9 +303,9 @@ const appRecRead=freshApp({'fretboard-lab-v2':'new-corrupt','fretboard-lab-v2-re
 const pageHtml=require('fs').readFileSync('index.html','utf8');
 assert.equal((pageHtml.match(/<img class="mark"/g)||[]).length,2,'both brand logos should use the image mark');
 assert(pageHtml.includes('id="storageStatus"'),'storage status element missing');
-assert(pageHtml.includes('app.js?v=r20270102-30a')&&pageHtml.includes('style.css?v=r20270102-30a'),'assets should carry the release version');
+assert(pageHtml.includes('app.js?v=r20270102-31a')&&pageHtml.includes('style.css?v=r20270102-31a'),'assets should carry the release version');
 const swSrc=require('fs').readFileSync('sw.js','utf8'),cssSrc=require('fs').readFileSync('style.css','utf8');
-assert(swSrc.includes('20270102-v30'),'service worker cache should match this release');
+assert(swSrc.includes('20270102-v31'),'service worker cache should match this release');
 for(const token of ['storage-status','review-item','week-bar','skill-row','progress-wide','locate-wrong'])assert(cssSrc.includes(token),'missing style: '+token);
 console.log('PASS: desktop sidebar logo, storage status element, versioned assets and new styles.');
 
@@ -408,7 +408,7 @@ for(const t of GUITAR_TASKS){assert(t.opts.includes(t.a));labId=t.id;labAnswer=t
 assert.equal(rewardData().tasks.length,10);assert.equal(rewardXP(),415);assert.equal(P.attempts,44);
 P.days={};for(let i=2;i<=4;i++)P.days[plusDays(today(),-i)]=1;syncRewards();assert.equal(freezeBalance(),1);assert.equal(freezeDate(),plusDays(today(),-1));assert(useFreeze());assert(!useFreeze());assert.equal(dayStreak(),3);assert.equal(freezeBalance(),0);
 assert(validBackup(P));assert(!validRewards({...P.rewards,opened:['not-a-trophy']}));assert(!validRewards({...P.rewards,tasks:['bogus']}));
-nav('trophies');assert(app.innerHTML.includes('Your trophy case'));nav('guitar-labs');assert(app.innerHTML.includes('Play It'));nav('share-progress');assert(app.innerHTML.includes('Save share card (PNG)'));nav('progress');assert(app.innerHTML.includes('Last 7 days'));assert(app.innerHTML.includes('Version 3.0.0'));
+nav('trophies');assert(app.innerHTML.includes('Your trophy case'));nav('guitar-labs');assert(app.innerHTML.includes('Play It'));nav('share-progress');assert(app.innerHTML.includes('Save share card (PNG)'));nav('progress');assert(app.innerHTML.includes('Last 7 days'));assert(app.innerHTML.includes('Version 3.1.0'));
 `);
 const rewardReload=freshApp({'fretboard-lab-v2':rewardsApp.store.get('fretboard-lab-v2')});
 assert.equal(rewardReload.run('rewardData().opened.length'),1);
@@ -478,3 +478,22 @@ console.log('PASS: V3 Daily 5 MCQ, saved questions, recent session history, favo
 
 v3.run("nav('settings');assert(app.innerHTML.includes('Sound effects · Off'));libraryClick({dataset:{feedbackOption:'sound'},hasAttribute:()=>false});assert(P.feedbackPrefs.sound);libraryClick({dataset:{feedbackOption:'sound'},hasAttribute:()=>false});assert(!P.feedbackPrefs.sound);assert(validBackup(P));nav('curriculum');assert(app.innerHTML.includes('Everything is unlocked'));nav('practice');assert(app.innerHTML.includes('data-start=\"unit\" data-id=\"scales\"'));begin('daily-five');session.celebration={title:'Level 2',subtitle:'Chord Seeker',icon:'progress'};while(page==='quiz'){submit(session.q.correct);advance()}assert(app.innerHTML.includes('level-celebration'));libraryClick({dataset:{},hasAttribute:x=>x==='data-celebration-dismiss'});assert(!app.innerHTML.includes('level-celebration'));assert(app.innerHTML.includes('Session complete'));assert(validBackup(P))");
 console.log('PASS: V3 unlocked curriculum, topic practice actions, optional feedback settings and celebration dismissal.');
+vm.runInContext(`
+for(const scale of Object.keys(SCALES))for(let root=0;root<12;root++){
+ const boxes=range(5).map(i=>scalePositionBox(root,scale,i));
+ for(let i=0;i<5;i++){
+  const box=boxes[i];assert(box.length>=6);assert.equal(new Set(box.map(p=>p.s)).size,6);
+  for(const p of box){assert(p.f>=0&&p.f<=24);assert(SCALES[scale].includes(p.d));assert.equal(p.d,mod(noteAt(p.s,p.f)-root))}
+  for(let j=1;j<box.length;j++){const a=box[j-1],b=box[j];assert([40,45,50,55,59,64][a.s]+a.f<[40,45,50,55,59,64][b.s]+b.f)}
+ }
+ for(let i=0;i<4;i++){const merged=scaleStage(root,scale,[i,i+1]);for(let str=0;str<6;str++)assert(merged.some(p=>p.s===str&&p.positions.length===2),scale+' '+root+' '+i+' '+str)}
+ const all=scaleStage(root,scale,[0,1,2,3,4]);assert.equal(new Set(all.map(p=>p.s+','+p.f)).size,all.length);assert.equal(new Set(all.map(p=>p.d)).size,SCALES[scale].length);
+ for(let str=0;str<6;str++){const f=all.filter(p=>p.s===str);for(let i=f[0].f;i<=f.at(-1).f;i++){if(SCALES[scale].includes(mod(noteAt(str,i)-root)))assert(f.some(p=>p.f===i))}}
+}
+startGuided('scales');changeGuidedStep(2);assert(app.innerHTML.includes('1. Learn each position'));assert(app.innerHTML.includes('3. Combine the shapes'));
+for(let stage=0;stage<12;stage++){pentStage(stage);for(let dir of ['up','down']){pentDirection(dir);assert(app.innerHTML.includes('Note 1 / '+pentLearn.length));if(stage>=5)assert(app.innerHTML.includes('scale-shared'));for(let j=1;j<pentLearn.length;j++)pentMove(1);assert(app.innerHTML.includes('Note '+pentLearn.length+' / '+pentLearn.length));pentMove(1);assert.equal(pentLearn.step,pentLearn.length-1)}}
+pentLearn.root=7;pentLearn.step=0;render();assert(app.innerHTML.includes('G minor pentatonic'));assert(app.innerHTML.includes('Original example'));
+nav('explore');atlas.tab='scale';atlas.scale='Major';atlas.root=7;resetPentatonic();pentStage(11);assert(app.innerHTML.includes('All five'));assert(app.innerHTML.includes('G major'));
+for(let j=0;j<1000;j++){const q=pentatonicQuestion('scales:2');assert(validQuestion(q));if(q.prompt.startsWith('Which fret on the ')){assert(q.explain.includes('belongs to both shapes'));assert(q.options.includes(q.correct))}}
+`,context);
+console.log('PASS: 420 correctly tuned scale regions across seven scales and twelve keys, neighboring overlaps, complete combined note maps, all 12 stages, direction, transposition and new connection quizzes.');
