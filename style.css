@@ -427,3 +427,86 @@
 .view-placement .question{font-size:clamp(24px,5.3vw,31px);letter-spacing:-.6px;line-height:1.3}
 .view-placement .choices{margin-top:22px}
 @media(min-width:960px){.view-learn>.learning-focus,.view-learn>.detail-panel{grid-column:1/-1}.view-placement-intro,.view-placement,.view-placement-results{max-width:760px;margin-inline:auto}}
+
+/* Vintage Acoustic 2.0 — native-feeling, daily-first interface. */
+:root{--bg:#15191b;--panel:#23292c;--border:#394145;--text:#f5efe5;--muted:#abafab;--accent:#eab878;--green:#84b89a;--red:#ce7868}
+body{background:var(--bg)}
+header{margin-bottom:17px}
+.header-streak{display:flex;align-items:center;gap:8px;padding:0;background:transparent;border:0}
+.streak-button,.profile-button{display:flex;align-items:center;justify-content:center;gap:5px;background:#23292c;border:1px solid var(--border);border-radius:14px;min-height:44px;padding:8px 11px;color:var(--accent);font-weight:750}
+.profile-button{padding:9px;color:var(--text);width:44px}
+.streak-button svg,.profile-button svg{width:24px;height:24px}
+#nav[hidden]{display:none!important}
+.home-title{margin:6px 0 16px}
+.home-title h1{font-size:clamp(29px,5vw,40px);letter-spacing:-1.2px}
+.home-habit{display:grid;gap:11px}
+.home-habit .card{margin:0}
+.habit-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.habit-accent{color:var(--accent);font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}
+.habit-streak-top{display:flex;align-items:center;gap:13px}
+.habit-streak-top h2{color:var(--accent);font-size:25px}
+.habit-streak-top p{color:var(--muted);font-size:13px}
+.habit-flame{display:grid;place-items:center;width:48px;height:48px;flex:none;color:var(--accent);background:#3b3226;border-radius:16px}
+.habit-flame svg{width:31px;height:31px}
+.habit-best{font-size:12px;margin-left:auto;color:var(--muted);white-space:nowrap}
+.habit-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:17px;text-align:center;color:var(--muted);font-size:12px}
+.habit-week>div{display:grid;justify-items:center;gap:6px}
+.habit-week b{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#3d4548;color:#b4b8b5;font-size:16px}
+.habit-week b.practiced{background:var(--accent);color:var(--bg)}
+.habit-week b.current-day{outline:2px solid var(--accent);outline-offset:2px}
+.habit-goal .meter{height:9px;margin:13px 0 4px}
+.habit-goal .meter i,.quiz-top .meter i{background:var(--accent)}
+.habit-goal button{margin-top:13px}
+.view-learn .learning-focus{background:var(--panel);border:1px solid var(--border);padding:19px;margin:13px 0}
+.learning-path summary{display:flex;justify-content:space-between;align-items:center;gap:8px;list-style:none}
+.learning-path summary:before{content:'›';color:var(--accent);font-size:21px}
+.learning-path[open] summary:before{transform:rotate(90deg)}
+.learning-path summary span{margin-left:auto;font-size:12px;color:var(--muted);font-weight:500}
+.milestone-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:14px}
+.milestone-grid>div{display:grid;text-align:center;justify-items:center;gap:4px;padding:9px 2px;color:var(--muted);border-radius:12px;background:#30383a}
+.milestone-grid>div.earned{color:var(--accent);background:#3b3226}
+.milestone-grid svg{width:27px;height:27px}
+.milestone-grid b{font-size:13px}
+.milestone-grid small{font-size:10px}
+.habit-challenge button{margin-top:12px;width:100%}
+.challenge-dots{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin-top:14px}
+.challenge-dots i{height:9px;border-radius:5px;background:#3d4548}
+.challenge-dots i.done{background:var(--green)}
+.habit-input{display:grid;gap:6px;margin:14px 0;color:var(--muted);font-size:14px}
+.habit-input input{min-width:0;width:100%;color:var(--text);padding:12px;border:1px solid var(--border);border-radius:12px;background:#1b2123;min-height:48px}
+.habit-input input:focus-visible{outline:2px solid var(--accent)}
+.habit-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.habit-options button{min-height:50px}
+.habit-selected{color:var(--accent);background:#3b3226;border-color:var(--accent)}
+.goal-options{grid-template-columns:repeat(3,minmax(0,1fr))}
+.goal-options button{display:grid;justify-items:center;gap:3px;padding-inline:4px}
+.goal-options b{font-size:25px}
+.goal-options span{font-size:12px}
+.view-settings{max-width:700px;margin-inline:auto}
+.view-settings .card>button{margin-top:12px;width:100%}
+.onboarding{max-width:480px;margin:0 auto;min-height:calc(100dvh - 150px);display:flex;flex-direction:column;gap:20px}
+.onboarding h1{font-size:clamp(30px,6vw,40px)}
+.onboarding .quiz-top{margin-bottom:0}
+.onboarding-body{display:grid;gap:10px}
+.onboarding-logo{width:80px;height:80px;border-radius:22px;margin-bottom:6px}
+.onboarding-body>p{color:var(--muted)}
+.onboarding-actions{margin-top:auto}
+.goal-celebration{background:#84b89a20;border:1px solid var(--green);color:var(--green);font-weight:750;border-radius:14px;padding:12px;margin:14px 0;animation:habit-pop .35s ease-out}
+@keyframes habit-pop{from{transform:scale(.95);opacity:.55}to{transform:scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){.goal-celebration{animation:none}}
+@media(min-width:960px){
+ body{background:var(--bg)}
+ body:has(.view-onboarding) .shell{margin-inline:auto;max-width:780px}
+ .view-learn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+ .view-learn>.home-title,.view-learn>.home-habit,.view-learn>.learning-path{grid-column:1/-1;grid-row:auto}
+ .home-habit{grid-template-columns:1fr 1fr}
+ .view-learn>.learning-focus{grid-column:1/-1;grid-row:auto;margin:0}
+ .view-learn>.detail-panel:not(.learning-path),.view-learn>.habit-challenge{grid-column:auto;grid-row:auto;margin:0}
+ .view-learn .learning-path .unit-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .view-progress>.habit-milestones,.view-progress>.habit-challenge{grid-column:1/-1}
+}
+@media(max-width:360px){.habit-best{display:none}.habit-week b{width:26px;height:26px}.brand{font-size:19px;gap:7px}.streak-button,.profile-button{padding:7px}}
+body:has(.view-onboarding) header{display:none}
+body:has(.view-onboarding) .onboarding{min-height:calc(100dvh - 100px)}
+@media(min-width:960px){body:has(.view-placement,.view-quiz) .shell{margin-inline:auto;max-width:1100px}body:has(.view-placement,.view-quiz) header .brand{display:flex}body:has(.view-placement,.view-quiz) header{justify-content:space-between}}
+.home-title h1{overflow-wrap:anywhere}

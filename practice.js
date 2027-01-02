@@ -21,7 +21,7 @@ function dueSkills(day=today()){return skillKeys().filter(k=>{let r=skillRecord(
 function weakness(k){const r=skillRecord(k);if(!r.n)return P.placement?.answers[k]===false?3.6:P.placement?.answers[k]===true?1.1:1.8;const recent=r.recent,miss=recent.filter(x=>!x).length;return 1+4*(miss/recent.length)+(recent.at(-1)===false?1.7:0)}
 function weakestSkills(){return skillKeys().filter(k=>{let r=skillRecord(k);return r.n>0&&r.recent.some(x=>!x)}).sort((a,b)=>weakness(b)-weakness(a))}
 function weightedPick(items,weight){let w=items.map(weight),total=w.reduce((a,b)=>a+b,0),p=Math.random()*total;for(let i=0;i<items.length;i++){p-=w[i];if(p<=0)return items[i]}return items.at(-1)}
-function chooseSkill(keys,counts={}){return weightedPick(keys,k=>weakness(k)/(1+(counts[k]||0)*1.7))}
+function chooseSkill(keys,counts={}){return weightedPick(keys,k=>weakness(k)*preferenceBoost(k)/(1+(counts[k]||0)*1.7))}
 function practicePlan(kind,id){
  const all=skillKeys(),due=dueSkills(),counts={};
  if(kind==='spaced')return due.slice(0,10);
