@@ -190,7 +190,7 @@ function customResults(){
 
 // Mix interval formulas, sequence direction, fret locations and chord-tone questions.
 function pentatonicQuestion(key){
- const name=rand(['Minor pentatonic','Major pentatonic']),formula=SCALES[name],root=rand(range(12)),mode=rand(['next','previous','distance','step','fret','chord']);
+ const name=rand(['Minor pentatonic','Major pentatonic']),formula=SCALES[name],root=rand(range(12)),mode=rand(['next','previous','distance','step','fret','chord','connect']);
  const d=rand(formula),i=formula.indexOf(d),scaleName=N[root]+' '+name.toLowerCase(),degrees=formula.map(x=>DEG[x]);
  if(mode==='next'||mode==='previous'){
   const up=mode==='next',other=formula[(i+(up?1:4))%5],word=up?'ascending':'descending';
@@ -202,8 +202,15 @@ function pentatonicQuestion(key){
   return mc(key,'How many frets higher on one string is the next note after '+DEG[d]+' in '+name.toLowerCase()+'?',gap,[1,2,3,4],DEG[d]+' to '+DEG[next]+' is '+gap+' semitones (frets).');
  }
  if(mode==='fret'){
-  const p=rand(pentBox(root,name,0));
-  return mc(key,'What interval of '+scaleName+' is on the '+stringTitle(p.s)+' string at fret '+p.f+'?',DEG[p.d],degrees,N[noteAt(p.s,p.f)]+' is '+DEG[p.d]+' of '+N[root]+', '+p.d+' semitones from the root.',p.f<=12?{board:{mark:[p.s,p.f],root}}:{});
+  const pos=rand(range(5)),p=rand(scalePositionBox(root,name,pos));
+  return mc(key,'In position '+(pos+1)+' of '+scaleName+', what interval is on the '+stringTitle(p.s)+' string at fret '+p.f+'?',DEG[p.d],degrees,N[noteAt(p.s,p.f)]+' is '+DEG[p.d]+' of '+N[root]+', '+p.d+' semitones from the root.',p.f<=12?{board:{mark:[p.s,p.f],root}}:{});
+ }
+ if(mode==='connect'){
+  const pos=rand(range(4)),s=rand(range(6)),shared=scaleStage(root,name,[pos,pos+1]).filter(p=>p.s===s&&p.positions.length>1);
+  const p=shared[0];if(p){
+   const choices=range(4).map(x=>p.f+x-1).filter(f=>f>=0);
+   return mc(key,'Which fret on the '+stringTitle(s)+' string is shared by positions '+(pos+1)+' and '+(pos+2)+' of '+scaleName+'?',p.f,choices,N[noteAt(s,p.f)]+' ('+DEG[p.d]+') at fret '+p.f+' belongs to both shapes, so it is a useful connection point.');
+  }
  }
  const chord=[0,name==='Minor pentatonic'?3:4,7],extra=rand(formula.filter(x=>!chord.includes(x)));
  return mc(key,'Which interval of '+scaleName+' is not part of its tonic triad?',DEG[extra],[...chord,extra].map(x=>DEG[x]),'The tonic chord is '+form(chord)+'. '+DEG[extra]+' is an added scale tone.');

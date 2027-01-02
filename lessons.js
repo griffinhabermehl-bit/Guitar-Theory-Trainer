@@ -181,11 +181,11 @@ lesson('Memorize the pentatonic shapes','Learn the formula, recognize it on the 
 '2. Learn one position first. Start on low E fret 5 for A minor. Play two notes per string. As you ascend, say each interval aloud; as you descend, say them in reverse. The same shape moves with the root.',
 '3. Connect it to chords. A minor contains 1, ♭3 and 5 (A, C, E). Those are the roots, thirds and fifths highlighted in the diagram. The other two notes, 4 (D) and ♭7 (G), add melodic color.',
 '4. Improvise. Let the open A ring or use an A minor backing track. Play short phrases, pause, and try ending on the root, third or fifth. Slide or hammer on between scale notes instead of simply running the pattern.',
-'5. Connect positions. Once position 1 is comfortable, switch to position 2 and notice the shared frets. Then explore positions 3–5. Major pentatonic follows 1 – 2 – 3 – 5 – 6 (0, 2, 4, 7, 9 semitones); apply the same learning process.'],
+'5. Learn positions 1 through 5 separately. Then connect 1 + 2, 2 + 3, 3 + 4, and 4 + 5. The outlined shared notes belong to both neighboring shapes; slide through them without changing key. Finally combine positions 1–3, then 1–4, and then all five. Major pentatonic follows 1 – 2 – 3 – 5 – 6 (0, 2, 4, 7, 9 semitones).'],
 [pentExample('A minor pentatonic',9,'Minor pentatonic','Start with position 1 at fret 5. Follow the highlighted note from the low E string to the high e, then reverse.'),
 pentExample('C major pentatonic',0,'Major pentatonic','C D E G A shares notes with A minor, but the root and chord tones are different. Start by finding C.'),
 scaleExample('A blues scale',9,'Blues','Minor pentatonic plus E♭ (♭5). Use it as a passing color.')],
-'Spend five minutes on the formula and interval labels, five on the first box, five connecting its chord tones to a barre chord, and ten improvising. Finish with the lesson quiz. Only move to the next position once you can name the intervals in the first.',check('Which degree is not in minor pentatonic?',['♭3','4','5','2'],'2','The five degrees are 1, ♭3, 4, 5 and ♭7.')),
+'Practice each box slowly in both directions. Say the intervals and find the roots. Then select a neighboring pair and follow the shared notes along one string. Work through all four connections before trying the full neck. Repeat in a new key when comfortable.',check('Which degree is not in minor pentatonic?',['♭3','4','5','2'],'2','The five degrees are 1, ♭3, 4, 5 and ♭7.')),
 lesson('Apply modes to chord sounds','Use small formula changes rather than memorizing unrelated patterns.',[
 'Dorian sounds like natural minor with a major sixth. Its formula is 1 2 ♭3 4 5 6 ♭7. Compare A Dorian with A natural minor: F becomes F♯.',
 'Mixolydian sounds like major with a lowered seventh. It fits a dominant seventh sound because the scale includes 1, 3, 5 and ♭7. Compare A major with A Mixolydian: G♯ becomes G.'],
@@ -254,7 +254,7 @@ function studyNeck(points,first,last,strings=[5,4,3,2,1,0]){
  let h='<div class="pair-neck study-neck" style="--pair-cols:'+(hi-lo+1)+'"><span></span>'+range(hi-lo+1).map(i=>'<span class="pair-fret-num">'+(lo+i)+'</span>').join('');
  for(const s of strings){
   h+='<span class="pair-label">'+S[s]+'</span>';
-  for(let f=lo;f<=hi;f++){let point=points.find(p=>p[0]===s&&p[1]===f);h+='<div class="pair-cell '+(f===0?'study-open':'')+'">'+(point?'<span class="neck-dot '+(point[3]||'other')+(point[4]?' pent-current':'')+'">'+safe(point[2])+'</span>':'')+'</div>'}
+  for(let f=lo;f<=hi;f++){let point=points.find(p=>p[0]===s&&p[1]===f);h+='<div class="pair-cell '+(f===0?'study-open':'')+'">'+(point?'<span class="neck-dot '+(point[3]||'other')+(point[4]?' pent-current':'')+(point[5]?' scale-shared':'')+'">'+safe(point[2])+'</span>':'')+'</div>'}
  }
  return h+'</div>';
  };
@@ -276,14 +276,11 @@ function studyExample(e){
  }else if(e.kind==='pentatonic'){
   visual=renderPentatonicExample(e);
  }else if(e.kind==='scale'){
-  const formula=SCALES[e.scale],r=e.root;
-  const start=mod(r-T[0]),end=start+4,points=[];
-  for(let s=0;s<6;s++)for(let f=start;f<=end;f++){let d=mod(noteAt(s,f)-r);if(formula.includes(d))points.push([s,f,guided.display==='notes'?N[noteAt(s,f)]:DEG[d],dotStyle(d)])}
-  visual='<div class="formula guide-formula">'+form(formula)+'</div><div class="scale-line guide-scale-line">'+formula.map(d=>'<div class="'+([0,3,4,7].includes(d)?'scale-emphasis':'')+'"><b>'+spellScaleTone(r,e.scale,d)+'</b><small>'+DEG[d]+'</small></div>').join('')+'</div>'+guideDisplay()+studyNeck(points,start,end)+legend()+'<p class="board-caption">One region of the neck, starting at low E fret '+start+'. Gold = root; blue = third; green = fifth.</p>';
+  visual=renderPentatonicExample(e);
  }else if(e.kind==='table'){
   visual='<div class="guide-table-wrap"><table class="guide-table"><thead><tr>'+e.headers.map(x=>'<th scope="col">'+safe(x)+'</th>').join('')+'</tr></thead><tbody>'+e.rows.map(row=>'<tr>'+row.map(x=>'<td>'+safe(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
  }
- return visual+'<p class="teaching-note">'+safe(e.detail)+'</p>'+(unitId==='caged'&&e.kind==='shape'&&!e.minor?'<details class="detail-panel" data-caged-lesson '+(atlas.cagedOpen?'open':'')+'><summary>Connect all five shapes</summary>'+cagedExplorer(e.root,guided.display,true)+'</details>':'')+(unitId==='chords'&&e.kind==='chord'?'<details class="detail-panel" data-builder-open '+(builder.open?'open':'')+'><summary>Build a chord</summary>'+chordBuilder(e.root,lessonBuilderType())+'</details>':'');
+ return visual+'<p class="teaching-note">'+((e.kind==='scale'||e.kind==='pentatonic')&&pentLearn.root!==null&&pentLearn.root!==e.root?'Original example ('+safe(e.label)+'): ':'')+safe(e.detail)+'</p>'+(unitId==='caged'&&e.kind==='shape'&&!e.minor?'<details class="detail-panel" data-caged-lesson '+(atlas.cagedOpen?'open':'')+'><summary>Connect all five shapes</summary>'+cagedExplorer(e.root,guided.display,true)+'</details>':'')+(unitId==='chords'&&e.kind==='chord'?'<details class="detail-panel" data-builder-open '+(builder.open?'open':'')+'><summary>Build a chord</summary>'+chordBuilder(e.root,lessonBuilderType())+'</details>':'');
 }
 function renderGuidedLesson(){
  const unit=UNITS.find(u=>u.id===unitId),items=LESSONS[unitId],i=guided.step,l=items[i],c=l.check,v=lessonAnswers(unitId)[i],example=l.examples[guided.example];
@@ -298,20 +295,65 @@ const PENT_BOXES=[
  [[7,10],[7,10],[7,9],[7,9],[8,10],[7,10]],
  [[10,12],[10,12],[9,12],[9,12],[10,12],[10,12]]
 ];
-const pentLearn={position:0,step:0,direction:'up',display:'intervals'};
-function resetPentatonic(){Object.assign(pentLearn,{position:0,step:0,direction:'up',display:'intervals'})}
+const PENT_STAGES=[
+ ...Array.from({length:5},(_,i)=>i).map(i=>({title:'Position '+(i+1),positions:[i]})),
+ ...Array.from({length:4},(_,i)=>i).map(i=>({title:(i+1)+' + '+(i+2),positions:[i,i+1]})),
+ {title:'1–3',positions:[0,1,2]},
+ {title:'1–4',positions:[0,1,2,3]},
+ {title:'All five',positions:[0,1,2,3,4]}
+];
+const pentLearn={position:0,step:0,direction:'up',display:'intervals',stage:0,root:null,string:0,length:12};
+function resetPentatonic(){Object.assign(pentLearn,{position:0,step:0,direction:'up',display:'intervals',stage:0,root:null,string:0,length:12})}
 function pentBox(root,scale,position){
  // Major boxes use the relative minor shapes, rotated so position 1 starts on the major root.
  const major=scale==='Major pentatonic',base=mod(root-T[0]-(major?3:0)),idx=(position+(major?1:0))%5,wrap=major&&position===4?12:0;
  return PENT_BOXES[idx].flatMap((pair,s)=>pair.map(offset=>{let f=base+offset+wrap;return {s,f,d:mod(noteAt(s,f)-root)}}));
 }
+
+// Five linked regions derived from the matching major/minor pentatonic skeleton.
+// For seven-note scales and blues, fill in the additional tones between the endpoints.
+function scalePositionBox(root,scale,position){
+ const skeleton=SCALES[scale].includes(3)?'Minor pentatonic':'Major pentatonic';
+ const raw=pentBox(root,skeleton,position);
+ // Some major shapes start at the next octave because of the relative minor.
+ // Fold the entire set down together when position 1 starts above fret 11.
+ const shift=pentBox(root,skeleton,0)[0].f>=12?12:0;
+ const result=[];
+ for(let s=0;s<6;s++){
+  const endpoints=raw.filter(p=>p.s===s).map(p=>p.f-shift);
+  for(let f=Math.max(0,endpoints[0]);f<=endpoints[1];f++){
+   const d=mod(noteAt(s,f)-root);
+   if(SCALES[scale].includes(d))result.push({s,f,d});
+  }
+ }
+ return result;
+}
+function scaleStage(root,scale,positions){
+ const map=new Map();
+ for(const position of positions)for(const p of scalePositionBox(root,scale,position)){
+  const id=p.s+','+p.f;
+  if(map.has(id))map.get(id).positions.push(position);
+  else map.set(id,{...p,positions:[position]});
+ }
+ return [...map.values()].sort((a,b)=>a.s-b.s||a.f-b.f);
+}
 function pentDirection(direction){pentLearn.direction=direction;pentLearn.step=0;render()}
-function pentPosition(position){pentLearn.position=position;pentLearn.step=0;render()}
-function pentMove(delta){pentLearn.step=Math.max(0,Math.min(11,pentLearn.step+delta));render()}
+function pentPosition(position){pentLearn.position=position;pentLearn.stage=position;pentLearn.step=0;render()}
+function pentStage(stage){if(!PENT_STAGES[stage])return;pentLearn.stage=stage;if(stage<5)pentLearn.position=stage;pentLearn.step=0;render()}
+function pentMove(delta){pentLearn.step=Math.max(0,Math.min(pentLearn.length-1,pentLearn.step+delta));render()}
 function renderPentatonicExample(e){
- const scale=SCALES[e.scale],up=pentLearn.direction==='up',box=pentBox(e.root,e.scale,pentLearn.position);
- const ordered=up?box:[...box].reverse(),current=ordered[pentLearn.step],chord=[0,e.scale==='Minor pentatonic'?3:4,7];
+ const root=pentLearn.root===null||page==='explore'?e.root:pentLearn.root,scale=SCALES[e.scale],up=pentLearn.direction==='up';
+ // position remains compatible with the original single-box practice controls.
+ const stage=pentLearn.stage<5?pentLearn.position:pentLearn.stage,def=PENT_STAGES[stage],connected=def.positions.length>1;
+ const box=scaleStage(root,e.scale,def.positions);
+ const drill=connected?box.filter(p=>p.s===pentLearn.string):box,ordered=up?drill:[...drill].reverse();
+ pentLearn.length=ordered.length;pentLearn.step=Math.min(pentLearn.step,ordered.length-1);
+ const current=ordered[pentLearn.step],minor=scale.includes(3),chord=[0,minor?3:4,7];
  const labels=[...scale,12],sequence=up?labels:[...labels].reverse(),lo=Math.min(...box.map(x=>x.f)),hi=Math.max(...box.map(x=>x.f));
- const points=box.map(x=>[x.s,x.f,pentLearn.display==='frets'?String(x.f):pentLearn.display==='notes'?N[noteAt(x.s,x.f)]:DEG[x.d],dotStyle(x.d),x.s===current.s&&x.f===current.f]);
- return '<div class="formula guide-formula">'+form(scale)+'</div><h3 class="pent-heading">One octave · '+(up?'ascending':'descending')+'</h3><div class="pent-sequence">'+sequence.map((d,i)=>'<div class="pent-degree '+(chord.includes(mod(d))?'chord-degree':'')+'"><strong>'+DEG[mod(d)]+'</strong><span>'+(d===12?N[e.root]:spellScaleTone(e.root,e.scale,d))+'</span><small>'+d+' st</small>'+(i>0?'<span class="pent-spacing">'+(up?'+':'−')+Math.abs(d-sequence[i-1])+'</span>':'')+'</div>').join('')+'</div><p class="board-caption">st = semitones from the root. The small numbers between notes show the step size.</p><div class="pent-controls"><h3>Fretboard position</h3><div class="segmented" role="group" aria-label="Pentatonic position">'+range(5).map(i=>'<button data-pent-position="'+i+'" aria-pressed="'+(i===pentLearn.position)+'" class="'+(i===pentLearn.position?'selected':'')+'">'+(i+1)+'</button>').join('')+'</div><div class="segmented" role="group" aria-label="Fretboard labels">'+[['intervals','Intervals'],['notes','Notes'],['frets','Frets']].map(([d,title])=>'<button data-pent-display="'+d+'" aria-pressed="'+(d===pentLearn.display)+'" class="'+(d===pentLearn.display?'selected':'')+'">'+title+'</button>').join('')+'</div></div>'+studyNeck(points,lo,hi)+legend()+'<p class="board-caption">Gold = root. Blue = third. Green = fifth. The outlined dot shows the note you should play.</p><div class="segmented" role="group" aria-label="Scale direction"><button data-pent-direction="up" aria-pressed="'+up+'" class="'+(up?'selected':'')+'">↑ Ascending</button><button data-pent-direction="down" aria-pressed="'+(!up)+'" class="'+(!up?'selected':'')+'">↓ Descending</button></div><div class="pent-step" aria-live="polite"><div><small>Note '+(pentLearn.step+1)+' / 12</small><strong>'+DEG[current.d]+' · '+N[noteAt(current.s,current.f)]+'</strong></div><div><small>'+stringTitle(current.s)+' string</small><strong>Fret '+current.f+'</strong></div></div><div class="pent-steps"><button class="secondary" data-pent-move="-1" '+(pentLearn.step===0?'disabled':'')+'>Previous</button><button class="primary" data-pent-move="1" '+(pentLearn.step===11?'disabled':'')+'>Next note</button></div><p class="board-caption">Play the highlighted note on your guitar, then tap Next note. '+(pentLearn.step===11?'Switch direction to practice the way back.':'Move one note at a time.')+'</p><div class="pent-chord"><h3>Connect it to a chord</h3><p>'+N[e.root]+(e.scale==='Minor pentatonic'?' minor':' major')+' chord: '+chord.map(d=>DEG[d]+' ('+spellChordTone(e.root,e.scale==='Minor pentatonic'?'Minor':'Major',d)+')').join(' · ')+'</p><p class="board-caption">Try ending your phrases on these three chord tones.</p></div>';
+ const points=box.map(x=>[x.s,x.f,pentLearn.display==='frets'?String(x.f):pentLearn.display==='notes'?spellScaleTone(root,e.scale,x.d):DEG[x.d],dotStyle(x.d),x.s===current.s&&x.f===current.f,x.positions.length>1]);
+ const name=N[root]+' '+e.scale.toLowerCase();
+ const stageText=connected?(stage===11?'All five positions linked. Follow a scale across one string, then try the same path on another string.':def.positions.length>2?'Combine these regions one string at a time. The dashed rings mark the overlapping notes between each pair.':'Both shapes share the outlined notes. Follow one string from one position into the next without changing key.'):'Learn this region by itself. Play the notes slowly, then reverse; locate every root (1) before moving on.';
+ const stageButtons=(indices)=>indices.map(i=>'<button data-pent-stage="'+i+'" aria-pressed="'+(i===stage)+'" class="'+(i===stage?'selected':'')+'">'+(i<5?i+1:PENT_STAGES[i].title)+'</button>').join('');
+ const nextLabel=stage<4?'Learn position '+(stage+2):stage===4?'Connect positions 1 + 2':stage<8?'Connect '+PENT_STAGES[stage+1].title:stage<10?'Combine positions '+PENT_STAGES[stage+1].title:'Combine all five positions';
+ return '<div class="scale-course"><div class="scale-course-head"><h3>'+safe(name)+'</h3>'+(page==='explore'?'':'<label>Key<select data-pent-root>'+opts(N.map((n,i)=>({value:i,label:n})),root)+'</select></label>')+'</div><div class="formula guide-formula">'+form(scale)+'</div><details class="scale-formula"><summary>Interval sequence · '+(up?'ascending':'descending')+'</summary><div class="pent-sequence" style="--scale-count:'+sequence.length+'">'+sequence.map((d,i)=>'<div class="pent-degree '+(chord.includes(mod(d))?'chord-degree':'')+'"><strong>'+DEG[mod(d)]+'</strong><span>'+(d===12?N[root]:spellScaleTone(root,e.scale,d))+'</span><small>'+d+' st</small>'+(i>0?'<span class="pent-spacing">'+(up?'+':'−')+Math.abs(d-sequence[i-1])+'</span>':'')+'</div>').join('')+'</div><p class="board-caption">st = semitones from the root. Small numbers show the step size.</p></details><div class="pent-controls"><h3>1. Learn each position</h3><div class="segmented scale-stage-tabs" role="group" aria-label="Individual scale positions">'+stageButtons([0,1,2,3,4])+'</div><h3>2. Connect neighboring positions</h3><div class="segmented scale-stage-tabs" role="group" aria-label="Connect neighboring scale positions">'+stageButtons([5,6,7,8])+'</div><h3>3. Combine the shapes</h3><div class="segmented scale-stage-tabs" role="group" aria-label="Combine three, four or five scale positions">'+stageButtons([9,10,11])+'</div></div><div class="scale-stage-info"><strong>'+safe(def.title)+' · Frets '+lo+'–'+hi+'</strong><p>'+stageText+'</p></div><div class="segmented" role="group" aria-label="Fretboard labels">'+[['intervals','Intervals'],['notes','Notes'],['frets','Frets']].map(([d,title])=>'<button data-pent-display="'+d+'" aria-pressed="'+(d===pentLearn.display)+'" class="'+(d===pentLearn.display?'selected':'')+'">'+title+'</button>').join('')+'</div>'+studyNeck(points,lo,hi)+legend()+(connected?'<p class="board-caption scale-join-key"><span></span> Dashed ring = shared location between positions. Solid ring = current note.</p><label class="scale-string-select">Practice along one string<select data-pent-string>'+opts(range(6).map(s=>({value:s,label:stringTitle(s)})),pentLearn.string)+'</select></label>':'<p class="board-caption">The outlined dot is your current note. The same interval pattern moves with the key.</p>')+'<div class="segmented" role="group" aria-label="Scale direction"><button data-pent-direction="up" aria-pressed="'+up+'" class="'+(up?'selected':'')+'">↑ Ascending</button><button data-pent-direction="down" aria-pressed="'+(!up)+'" class="'+(!up?'selected':'')+'">↓ Descending</button></div><div class="pent-step" aria-live="polite"><div><small>Note '+(pentLearn.step+1)+' / '+ordered.length+'</small><strong>'+DEG[current.d]+' · '+spellScaleTone(root,e.scale,current.d)+'</strong></div><div><small>'+stringTitle(current.s)+' string</small><strong>Fret '+current.f+'</strong></div></div><div class="pent-steps"><button class="secondary" data-pent-move="-1" '+(pentLearn.step===0?'disabled':'')+'>Previous</button><button class="primary" data-pent-move="1" '+(pentLearn.step===ordered.length-1?'disabled':'')+'>Next note</button></div>'+(stage<11?'<button class="secondary scale-next" data-pent-stage="'+(stage+1)+'">Next exercise: '+nextLabel+' ›</button>':'<button class="secondary scale-next" data-pent-stage="0">Repeat from position 1</button>')+'<div class="pent-chord"><h3>Connect it to a chord</h3><p>'+N[root]+(minor?' minor':' major')+' chord: '+chord.map(d=>DEG[d]+' ('+spellChordTone(root,minor?'Minor':'Major',d)+')').join(' · ')+'</p><p class="board-caption">Try ending your phrases on these three chord tones. '+(e.scale.includes('pentatonic')?'':'The five regions use the matching pentatonic shapes plus the extra notes of this scale.')+'</p></div></div>';
 }
