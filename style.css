@@ -675,3 +675,68 @@ body:has(.view-onboarding) .onboarding{min-height:calc(100dvh - 100px)}
 .lab-detail-heading .lab-mark svg{width:49px;height:49px}
 @media(min-width:700px){.lab-grid .lab-mark{width:64px;height:64px;border-radius:17px}.lab-grid .lab-mark svg{width:46px;height:46px}}
 @media(max-width:360px){.lab-grid .lab-mark{width:49px;height:49px;border-radius:12px}.lab-grid .lab-mark svg{width:35px;height:35px}.lab-grid .unit{gap:10px;padding:12px}}
+
+/* Full-screen, five-tap reward ceremony. Artwork uses the app's own vintage case motifs. */
+body.ceremony-active{overflow:hidden}
+body.ceremony-active .shell>header,body.ceremony-active #nav{display:none!important}
+.chest-ceremony{--ceremony-ink:#ffe1a7;--ceremony-mid:#795037;--ceremony-deep:#20180f;--ceremony-glow:#f5bd6c;position:fixed;inset:0;z-index:1000;isolation:isolate;overflow:auto;overscroll-behavior:contain;min-width:0;background:radial-gradient(ellipse at 50% 47%,var(--ceremony-mid) 0%,var(--ceremony-deep) 80%);color:#fff5e5;display:grid;place-items:stretch;text-align:center}
+.ceremony-quest.ceremony-tier-0{--ceremony-ink:#d9f3e9;--ceremony-mid:#386c68;--ceremony-deep:#102825;--ceremony-glow:#a7e8d6}
+.ceremony-quest.ceremony-tier-1{--ceremony-ink:#f0e3ff;--ceremony-mid:#665284;--ceremony-deep:#241b37;--ceremony-glow:#d3b8f7}
+.ceremony-quest.ceremony-tier-2{--ceremony-ink:#ffe3bc;--ceremony-mid:#98583c;--ceremony-deep:#361d17;--ceremony-glow:#ffc681}
+.ceremony-close{position:absolute;top:calc(14px + env(safe-area-inset-top));right:calc(16px + env(safe-area-inset-right));width:44px;height:44px;border:1px solid #ffffff35;background:#0002;color:#fff9ec;border-radius:50%;font-size:25px;z-index:4;padding:0;line-height:1}
+.ceremony-tap{appearance:none;border:0;background:transparent;color:inherit;display:grid;grid-template-rows:1fr minmax(220px,1.75fr) 1fr;align-items:center;justify-items:center;gap:8px;width:100%;min-height:100%;padding:calc(60px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.ceremony-tap:focus-visible{outline:2px solid var(--ceremony-ink);outline-offset:-6px}
+.ceremony-heading{display:grid;justify-items:center;gap:10px;align-self:end;z-index:2}
+.ceremony-label{font-size:12px;line-height:1.3;font-weight:800;color:var(--ceremony-ink);letter-spacing:.16em;text-transform:uppercase}
+.ceremony-title,.ceremony-heading h1{font-size:clamp(26px,6vw,50px);font-weight:850;line-height:1.12;letter-spacing:-.04em;max-width:600px;margin:0}
+.ceremony-art,.ceremony-reveal-art{position:relative;display:grid;place-items:center;isolation:isolate;width:min(88vw,480px);height:clamp(220px,36vh,350px);min-height:0}
+.ceremony-art .guitar-chest,.ceremony-art .case-large{position:relative;display:block;margin:0;width:min(70vw,335px);height:auto;aspect-ratio:1.4;border:0;z-index:1;filter:drop-shadow(0 22px 14px #0006);transition:none}
+.ceremony-art .guitar-chest .chest-top,.ceremony-opened-case .chest-top{inset:4% 3.2% auto;height:43%;border-width:5px}
+.ceremony-art .guitar-chest .chest-body,.ceremony-opened-case .chest-body{inset:40% 3.2% 6%}
+.ceremony-art .guitar-chest .chest-band,.ceremony-opened-case .chest-band{inset:6% 19% 8%;border-width:15px}
+.ceremony-art .guitar-chest .chest-latch,.ceremony-opened-case .chest-latch{top:35%;left:40%;width:20%;height:26%;font-size:35px}
+.ceremony-halo{position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at center,var(--ceremony-glow),transparent 68%);opacity:.22;transform:scale(1.08);pointer-events:none}
+.ceremony-spark{position:absolute;color:var(--ceremony-ink);font-size:22px;text-shadow:0 0 20px var(--ceremony-glow);opacity:.5;pointer-events:none}
+.ceremony-spark.s1{top:12%;left:16%;font-size:28px}.ceremony-spark.s2{top:18%;right:10%;font-size:21px}.ceremony-spark.s3{bottom:12%;right:14%;font-size:28px}.ceremony-spark.s4{bottom:22%;left:8%;font-size:21px}.ceremony-spark.s5{top:4%;right:35%;font-size:16px}
+.ceremony-foot{display:grid;justify-items:center;align-self:start;gap:12px;z-index:2}
+.ceremony-instruction{font-size:clamp(23px,5vw,34px);font-weight:800;letter-spacing:-.025em}
+.ceremony-count{font-size:13px;color:var(--ceremony-ink);font-weight:600}
+.ceremony-dots{display:flex;gap:8px}
+.ceremony-dots i{display:block;width:11px;height:11px;border:1px solid #ffffff75;border-radius:50%;background:#ffffff19}
+.ceremony-dots i.lit{border-color:var(--ceremony-ink);background:var(--ceremony-ink);box-shadow:0 0 14px var(--ceremony-glow)}
+.stage-1 .ceremony-art .guitar-chest,.stage-1 .ceremony-art .case-large{animation:ceremony-jump .31s ease-out}
+.stage-2 .ceremony-art .guitar-chest,.stage-2 .ceremony-art .case-large{animation:ceremony-jump .38s ease-out;filter:drop-shadow(0 0 14px var(--ceremony-glow))}
+.stage-3 .ceremony-art .guitar-chest,.stage-3 .ceremony-art .case-large{animation:ceremony-shake .42s ease-out;filter:drop-shadow(0 0 22px var(--ceremony-glow))}
+.stage-4 .ceremony-art .guitar-chest,.stage-4 .ceremony-art .case-large{animation:ceremony-shake .5s ease-out;filter:drop-shadow(0 0 30px var(--ceremony-glow))}
+.stage-2 .ceremony-halo{opacity:.35}.stage-3 .ceremony-halo{opacity:.46}.stage-4 .ceremony-halo{opacity:.65;animation:ceremony-breathe 1.3s ease-in-out infinite alternate}
+.stage-1 .ceremony-spark,.stage-2 .ceremony-spark,.stage-3 .ceremony-spark,.stage-4 .ceremony-spark{animation:ceremony-sparkle .55s ease-out;opacity:.85}
+.stage-3 :is(.chest-top,.case-lid){transform:translateY(-3px) rotate(-1deg)}.stage-4 :is(.chest-top,.case-lid){transform:translateY(-9px) rotate(-3deg)}
+.stage-4 :is(.chest-latch,.case-pick){transform:rotate(10deg);box-shadow:0 0 15px #fffab5}
+@keyframes ceremony-jump{0%{transform:scale(.96)}40%{transform:scale(1.07) translateY(-9px)}100%{transform:scale(1)}}
+@keyframes ceremony-shake{0%,100%{transform:rotate(0) scale(1)}20%{transform:rotate(-7deg) scale(1.04)}55%{transform:rotate(6deg) scale(1.08)}80%{transform:rotate(-3deg)}}
+@keyframes ceremony-sparkle{0%{transform:scale(.3);opacity:.25}55%{transform:scale(1.4);opacity:1}100%{transform:scale(1)}}
+@keyframes ceremony-breathe{from{transform:scale(1.04)}to{transform:scale(1.18)}}
+.ceremony-revealed{animation:ceremony-arrive .5s ease-out}
+.ceremony-reveal-inner{width:min(100%,570px);margin:auto;display:grid;justify-items:center;gap:12px;padding:calc(26px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom))}
+.ceremony-reveal-art{width:min(80vw,360px);height:clamp(180px,31vh,290px)}
+.ceremony-reveal-art .ceremony-halo{opacity:.65}
+.ceremony-reveal-art .ceremony-spark{opacity:.95;animation:ceremony-sparkle .7s ease-out}
+.ceremony-opened-case{position:absolute;bottom:1%;width:55%;height:50%;display:grid;place-items:center;opacity:.9}
+.ceremony-opened-case :is(.guitar-chest,.case-large){display:block;position:relative;margin:0;width:100%;height:auto;aspect-ratio:1.4}
+.ceremony-opened-case .chest-top,.ceremony-opened-case .case-lid{transform:translateY(-25%) rotate(-12deg);transform-origin:bottom left;animation:ceremony-lid .55s ease-out}
+.ceremony-opened-case .chest-band{border-width:8px}
+.ceremony-opened-case .chest-latch{font-size:20px;transform:translateY(18%)}
+.ceremony-opened-case .case-pick{font-size:22px;transform:translateY(16%)}
+.ceremony-opened-case .case-lid,.ceremony-opened-case .case-base{border-width:4px}
+.ceremony-opened-case .case-trim{border-width:5px}
+.ceremony-prize{z-index:2;display:grid;place-items:center;width:clamp(104px,27vw,150px);aspect-ratio:1;border:5px double #fff4c9;border-radius:50%;background:radial-gradient(circle at 35% 22%,#ffefbb,#c38b45);color:#57371e;font-size:clamp(52px,14vw,84px);box-shadow:0 0 45px var(--ceremony-glow),0 8px 22px #0006;transform:translateY(-28%);animation:ceremony-prize-in .65s cubic-bezier(.17,.8,.3,1.2)}
+.ceremony-detail{max-width:430px;margin:0;color:#fff0da;font-size:15px}
+.ceremony-actions{display:grid;gap:9px;width:100%;max-width:420px;margin-top:9px}
+.ceremony-actions .secondary{background:#1e17154d;border-color:#ffffff4d;color:#fff5e5}
+@keyframes ceremony-lid{from{transform:none}to{transform:translateY(-25%) rotate(-12deg)}}
+@keyframes ceremony-prize-in{from{transform:translateY(35%) scale(.2);opacity:0}to{transform:translateY(-28%) scale(1);opacity:1}}
+@keyframes ceremony-arrive{from{opacity:.65}to{opacity:1}}
+@media(max-height:570px){.ceremony-tap{grid-template-rows:auto minmax(150px,1fr) auto;gap:0;padding-top:45px;padding-bottom:12px}.ceremony-art{height:180px}.ceremony-art :is(.guitar-chest,.case-large){width:190px}.ceremony-reveal-inner{padding-top:16px;padding-bottom:16px}.ceremony-reveal-art{height:155px;min-height:155px}.ceremony-prize{width:90px;font-size:46px}}
+@media(prefers-reduced-motion:reduce){.chest-ceremony *,.chest-ceremony{animation:none!important;transition:none!important}}
+/* Keep the document at full viewport height even when the ceremony is fixed. */
+body.ceremony-active,body.ceremony-active .shell{min-height:100vh;min-height:100dvh}

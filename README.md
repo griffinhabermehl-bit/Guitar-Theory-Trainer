@@ -79,3 +79,7 @@ The Guitar gift share option uses the last completed lesson or lesson quiz, save
 ### Version 2.3.2 — Guitar Lab icon set
 
 Ten unique illustrated marks distinguish the lab exercises, with matching detail-page icons and a completion check overlay. All artwork is embedded locally and works offline.
+
+### Version 2.3.3 — Full-screen reward ceremony
+
+All trophy, daily-quest and monthly-milestone cases now use a full-screen five-tap reveal. Each tap increases the visual intensity; only the fifth tap collects the deterministic reward. Closing early preserves the unopened case. Reduced-motion settings disable animations.
