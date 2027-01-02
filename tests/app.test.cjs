@@ -6,6 +6,7 @@ vm.runInContext(fs.readFileSync('practice.js','utf8'),context);
 vm.runInContext(fs.readFileSync('learning.js','utf8'),context);
 vm.runInContext(fs.readFileSync('habit.js','utf8'),context);
 vm.runInContext(fs.readFileSync('study.js','utf8'),context);
+vm.runInContext(fs.readFileSync('rewards.js','utf8'),context);
 vm.runInContext(fs.readFileSync('app.js','utf8'),context);
 vm.runInContext(`
 for(let shape of Object.keys(SHAPES))for(let root=0;root<12;root++){
@@ -113,7 +114,7 @@ const answerCurrent=()=>{let q=session.q;if(q.options){submit(q.correct);return}
 P=fresh();
 for(const u of UNITS.filter(x=>x.id!=='intervals')){begin('unit',u.id);let gen=0,tap=0;for(let i=0;i<10;i++){let q=session.q;if(!q.skill)gen++;if(q.board?.tap)tap++;answerCurrent();assert(session.last,u.id+' question '+i);advance()}assert.equal(gen,3,u.id+' should mix 3 interactive questions');assert.equal(session.score,10)}
 begin('unit','intervals');for(let i=0;i<10;i++){if(i===8)assert.equal(session.q.skill,'intervals:0');if(i===9)assert.equal(session.q.skill,'intervals:3');answerCurrent();advance()}assert.equal(session.score,10);
-P=fresh();begin('daily');assert(session.gen);for(let i=0;i<10;i++){assert.equal(Boolean(session.q.skill),![1,3,5].includes(i),'daily question '+i);answerCurrent();advance()}assert.equal(session.score,10);
+P=fresh();begin('daily');assert(session.gen);for(let i=0;i<10;i++){assert.equal(Boolean(session.q.skill),![1,3,5].includes(i-session.plan.protected),'daily question '+i);answerCurrent();advance()}assert.equal(session.score,10);
 // Interactive questions never displace due-review or weak-concept slots.
 P=fresh();updateSkill('chords:0',true,'2026-12-20');updateSkill('notes:1',false,today());begin('daily');prot=session.plan.protected;assert(prot>=2,'expected due+weak protected slots');let dgen=0;for(let i=0;i<10;i++){let q=session.q;if(i<prot)assert.equal(q.skill,session.plan[i],'protected slot '+i+' displaced');else if(!q.skill){dgen++;assert(session.plan.protected<=i)}answerCurrent();advance()}assert(dgen>=1&&dgen<=3,'daily interactive count '+dgen);
 P=fresh();for(const k of skillKeys().slice(0,8))updateSkill(k,false,today());begin('adaptive');prot=session.plan.protected;assert.equal(prot,7);let agen=0;for(let i=0;i<10;i++){if(!session.q.skill){agen++;assert(i>=prot)}else assert.equal(session.q.skill,session.plan[i]);answerCurrent();advance()}assert.equal(agen,1,'adaptive should keep 7 weak slots and add 1 interactive fill question');assert.equal(session.score,10);
@@ -191,7 +192,7 @@ customQuiz.format='mc';customQuiz.difficulty='standard';
 for(const topic of ['mixed','notes','intervals','chords']){speedSettings.topic=topic;begin('speed');assert(session.deadline>Date.now());answerCurrent();advance();answerCurrent();finishSpeed();assert.equal(page,'result');assert.equal(session.total,2);assert.equal(session.score,2);assert(validBackup(P))}
 begin('speed');session.deadline=Date.now()-100;submit(session.q.correct);assert.equal(page,'result');assert.equal(session.total,0);assert(app.innerHTML.includes('No answers submitted'));
 let dailyMissed=lessonQuestion('chords:0');mark(dailyMissed,false);begin('daily');for(let i=0;i<8;i++){answerCurrent();advance()}assert.equal(session.q.id,dailyMissed.id);answerCurrent();advance();answerCurrent();advance();assert.equal(session.score,10);
-nav('progress');assert(app.innerHTML.includes('Version 2.1.0'));assert(app.innerHTML.includes('<summary>Skills</summary>'));
+nav('progress');assert(app.innerHTML.includes('Version 2.2.0'));assert(app.innerHTML.includes('<summary>Skills</summary>'));
 console.log('PASS: 288 triad combinations, CAGED explorer, chord-building for every key and quality, mixed custom quizzes, speed expiration and daily mistake integration.');
 console.log('PASS: storage failure status, deep backup validation, diatonic spelling, question review with retry, and progress page v2.');
 // Section 5: diagnostic is entirely separate from scored practice.
@@ -210,7 +211,7 @@ assert(!validBackup({...P,placement:{version:1,date:today(),answers:{'notes:2':f
 assert(!validBackup({...P,placement:{...P.placement,date:'2027-02-30'}}));
 nav('learn');assert(app.innerHTML.includes('Recommended next'));assert(app.innerHTML.includes('Open chord refresher'));
 for(const [name,root,type,frets] of OPEN_REFRESHER){const tones=[...new Set(frets.flatMap((f,i)=>f>=0?[mod(noteAt(i,f)-root)]:[]))].sort((a,b)=>a-b);assert.deepEqual(tones,CHORDS[type],name)}
-nav('progress');assert(app.innerHTML.includes('View placement results'));assert(app.innerHTML.includes('Version 2.1.0'));
+nav('progress');assert(app.innerHTML.includes('View placement results'));assert(app.innerHTML.includes('Version 2.2.0'));
 console.log('PASS: 1,920 applied questions, all 16 placement concepts, skip/retake, separate diagnostic records, adaptive recommendations, and eight open chord diagrams.');
 
 `,context);
@@ -218,7 +219,7 @@ console.log('PASS: 1,920 applied questions, all 16 placement concepts, skip/reta
 function freshApp(seed,failKeys=new Set(),failRead=new Set()){
  const nodes={app:{innerHTML:''},streak:{textContent:''},storageStatus:{hidden:true,textContent:''}},store=new Map(Object.entries(seed||{})),listeners={};
  const context=vm.createContext({assert,console,document:{getElementById:id=>nodes[id],querySelectorAll:()=>[],addEventListener:(t,f)=>{(listeners[t]||=[]).push(f)}},navigator:{},localStorage:{getItem:k=>{if(failRead.has(k))throw Error('Read failed');return store.has(k)?store.get(k):null},setItem:(k,v)=>{if(failKeys.has(k))throw Error('QuotaExceededError');store.set(k,String(v))},removeItem:k=>store.delete(k)},scrollTo:()=>{},confirm:()=>true,URL:{createObjectURL:()=>'blob:x',revokeObjectURL:()=>{}},Blob:function(){}});
- for(const f of ['lessons.js','practice.js','learning.js','habit.js','study.js','app.js'])vm.runInContext(fs.readFileSync(f,'utf8'),context,{filename:f});
+ for(const f of ['lessons.js','practice.js','learning.js','habit.js','study.js','rewards.js','app.js'])vm.runInContext(fs.readFileSync(f,'utf8'),context,{filename:f});
  return {context,nodes,store,listeners,run:s=>vm.runInContext(s,context)};
 }
 const placementApp=freshApp();placementApp.run("beginPlacement();for(let i=0;i<16;i++){placementChoose(i===0?PLACEMENT_UNKNOWN:placementSession.questions[i].correct);placementNext()}");
@@ -235,7 +236,7 @@ const rich={version:1,attempts:1,correct:1,streak:1,best:1,units:{notes:{n:1,c:1
  review:{[gen.tap.id]:{q:gen.tap,passes:0,misses:1},[gen.pitch.id]:{q:gen.pitch,passes:0,misses:2},'legacy-zero':{q:gen.zero,passes:0,misses:1}}};
 const app2=freshApp({'fretboard-lab-v2':JSON.stringify(rich)});
 assert.equal(app2.run('loadFailed'),false,'valid stored progress must restore on fresh boot');
-assert.equal(app2.run('P.attempts'),1);assert.equal(app2.run('JSON.stringify(P)'),JSON.stringify(rich),'restored progress must be untouched');assert.equal(app2.run('validBackup(P)'),true);
+assert.equal(app2.run('P.attempts'),1);assert.equal(app2.run('JSON.stringify(Object.fromEntries(Object.entries(P).filter(([k])=>k!=="rewards")))'),JSON.stringify(rich),'restored progress must be untouched');assert.equal(app2.run('validBackup(P)'),true);
 app2.run('mark(noteQuestion(),false)');assert.equal(JSON.parse(app2.store.get('fretboard-lab-v2')).attempts,2,'practice must persist');
 const app3=freshApp({'fretboard-lab-v2':app2.store.get('fretboard-lab-v2')});
 assert.equal(app3.run('P.attempts'),2);assert.equal(app3.run('validBackup(P)'),true);assert(app3.run('Object.keys(P.review).length')>=4,'review queue survives reload');
@@ -301,9 +302,9 @@ const appRecRead=freshApp({'fretboard-lab-v2':'new-corrupt','fretboard-lab-v2-re
 const pageHtml=require('fs').readFileSync('index.html','utf8');
 assert.equal((pageHtml.match(/<img class="mark"/g)||[]).length,2,'both brand logos should use the image mark');
 assert(pageHtml.includes('id="storageStatus"'),'storage status element missing');
-assert(pageHtml.includes('app.js?v=r20270101-7')&&pageHtml.includes('style.css?v=r20270101-7'),'assets should carry the release version');
+assert(pageHtml.includes('app.js?v=r20270101-8')&&pageHtml.includes('style.css?v=r20270101-8'),'assets should carry the release version');
 const swSrc=require('fs').readFileSync('sw.js','utf8'),cssSrc=require('fs').readFileSync('style.css','utf8');
-assert(swSrc.includes('20270101-s7r1'),'service worker cache should match this release');
+assert(swSrc.includes('20270101-s8r1'),'service worker cache should match this release');
 for(const token of ['storage-status','review-item','week-bar','skill-row','progress-wide','locate-wrong'])assert(cssSrc.includes(token),'missing style: '+token);
 console.log('PASS: desktop sidebar logo, storage status element, versioned assets and new styles.');
 
@@ -387,3 +388,30 @@ const studyReload=freshApp({'fretboard-lab-v2':studyApp.store.get('fretboard-lab
 assert.equal(studyReload.run("heatRecord('notes',0,5).n"),3);
 assert.equal(studyReload.run('questDay().intervals'),5);
 console.log('PASS: 2,100 varied questions, all 32 interactive lessons, eight checkpoints, answer concealment, actual fret heatmap, quest tracking, backup validation and reload.');
+
+const rewardsApp=freshApp({'fretboard-lab-v2':JSON.stringify({version:1,attempts:43,correct:37,streak:1,best:20,days:{},units:{},review:{}})});
+rewardsApp.run(`
+assert.equal(rewardXP(),185);assert.equal(rewardLevel().i,2);assert.equal(pendingTrophies().length,2);
+assert.equal(trophyDefs.length,34);assert.equal(new Set(trophyDefs.map(t=>t.id)).size,trophyDefs.length);
+assert.equal((roadmapMarkup().match(/data-unit=/g)||[]).length,8);assert(!roadmapMarkup().includes('disabled'));
+openChest('correct-1');assert.equal(page,'chest');assert.equal(rewardData().opened.length,0);
+tapChest();tapChest();assert.equal(page,'chest');assert.equal(chestTaps,2);assert.equal(rewardData().opened.length,0);
+tapChest();assert.equal(page,'trophy-detail');assert.equal(rewardData().opened.length,1);
+assert.equal(tapChest(),false);assert.equal(rewardData().opened.length,1);assert.equal(rewardXP(),185);
+assert(shareMessage('gift').includes('guitar you got me'));assert(shareMessage('milestone').includes('First Note'));
+const q=fretQuestion('notes:0',0,5);mark(q,true);assert.equal(rewardXP(),190);assert.equal(reportData().tracked,1);assert.equal(reportData().c,1);
+saveLessonAnswer('notes',0,LESSONS.notes[0].check.a);assert.equal(rewardXP(),215);
+saveLessonAnswer('notes',0,LESSONS.notes[0].check.a);assert.equal(rewardXP(),215);
+saveLessonAnswer('notes',0,LESSONS.notes[0].check.opts.find(x=>x!==LESSONS.notes[0].check.a));assert.equal(rewardXP(),215);
+for(const t of GUITAR_TASKS){assert(t.opts.includes(t.a));labId=t.id;labAnswer=t.a;assert(completeLab());assert(!completeLab())}
+assert.equal(rewardData().tasks.length,10);assert.equal(rewardXP(),415);assert.equal(P.attempts,44);
+P.days={};for(let i=2;i<=4;i++)P.days[plusDays(today(),-i)]=1;syncRewards();assert.equal(freezeBalance(),1);assert.equal(freezeDate(),plusDays(today(),-1));assert(useFreeze());assert(!useFreeze());assert.equal(dayStreak(),3);assert.equal(freezeBalance(),0);
+assert(validBackup(P));assert(!validRewards({...P.rewards,opened:['not-a-trophy']}));assert(!validRewards({...P.rewards,tasks:['bogus']}));
+nav('trophies');assert(app.innerHTML.includes('Your trophy case'));nav('guitar-labs');assert(app.innerHTML.includes('Guitar labs'));nav('share-progress');assert(app.innerHTML.includes('Save share card (PNG)'));nav('progress');assert(app.innerHTML.includes('Last 7 days'));assert(app.innerHTML.includes('Version 2.2.0'));
+`);
+const rewardReload=freshApp({'fretboard-lab-v2':rewardsApp.store.get('fretboard-lab-v2')});
+assert.equal(rewardReload.run('rewardData().opened.length'),1);
+assert.equal(rewardReload.run('rewardData().tasks.length'),10);
+assert.equal(rewardReload.run('freezeBalance()'),0);
+assert.equal(rewardReload.run('P.attempts'),44);
+console.log('PASS: legacy XP migration, 34 trophy definitions, three-tap opening, permanent non-duplicated rewards, 10 guitar labs, freeze bridging, weekly data, sharing screens, and persisted state.');

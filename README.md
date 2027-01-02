@@ -53,3 +53,14 @@ Fretboard Lab is for guitarists who already know a few chords and want to unders
 - Light preference weighting in generated practice, streak milestones, and an opt-in 30-practice-day challenge. Existing adaptive/spaced review still takes precedence.
 - Settings include a preferred reminder time and an importable recurring calendar event. The calendar—not the web app—delivers these reminders, including on days already practiced.
 - Google accounts, cross-device cloud synchronization and scheduled app push notifications require a separately configured backend (e.g. Firebase Authentication, security rules, conflict-safe private storage, and opt-in push subscriptions with a scheduled sender). They are not enabled or simulated in this release. Before enabling, verify security rules, user-isolated sync and migration, push permission/opt-out, delivery on installed iOS web apps, and costs. Do not put service-account keys or server secrets in the public repository.
+
+### Version 2.2 — Journey and rewards
+
+- All eight roadmap units are open. The recommended concept is a suggestion, never a prerequisite.
+- XP is calculated from lifetime correct answers (5 each), first-completed lesson checks (25), first-passed checkpoints (50), completed daily quest sets (75), and unique completed guitar labs (20). It is separate from skill mastery.
+- 34 deterministic achievements can be collected from three-tap guitar-case reveals; opening a trophy is optional and does not grant extra XP.
+- Share cards are generated locally as PNGs. Web Share uses the device's share sheet when supported; copy/download alternatives remain available.
+- Ten two-minute guitar labs are self-reported, with one knowledge check and no microphone access.
+- The weekly report uses daily answer counts and newly collected accuracy evidence. Pre-update accuracy is not fabricated.
+- Two optional one-day streak protections are earned at 3 and 7 practice days; neither records a practice answer.
+- Rewards, labs and weekly evidence remain device-local and are included in backup exports. Accounts, cloud syncing, automatic push notifications and live friend leaderboards still require a future backend.
