@@ -874,3 +874,26 @@ body:not(.ceremony-active) header{margin-bottom:20px}
 .celebration-medal svg{width:76px;height:76px}
 @media(max-width:370px){.browse-lessons{padding:8px;font-size:11px}.home-title h1{font-size:27px}}
 @media(prefers-reduced-motion:reduce){.celebration-medal{animation:none}}
+
+/* 3.1 — progressive five-position study. All stages remain accessible. */
+.scale-course-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}
+.scale-course-head h3{font-size:20px;min-width:0}
+.scale-course-head label,.scale-string-select{display:grid;gap:4px;font-size:12px;color:var(--muted)}
+.scale-course-head select{max-width:96px;min-height:40px}
+.scale-formula{margin:12px 0;color:var(--muted)}
+.scale-formula summary{font-size:13px;cursor:pointer;font-weight:650;color:var(--accent)}
+.scale-formula .pent-sequence{grid-template-columns:repeat(var(--scale-count),minmax(0,1fr))}
+.scale-formula .pent-degree{padding:6px 0}.scale-formula .pent-degree strong{font-size:15px}
+.scale-stage-tabs{display:flex;gap:5px}
+.scale-stage-tabs button{flex:1;min-width:0;font-size:13px;min-height:42px;padding:8px 4px}
+.scale-course .pent-controls h3{font-size:15px;margin-top:14px}
+.scale-stage-info{padding:12px;border-radius:12px;background:#344238;border:1px solid #516349;margin:14px 0 10px}
+.scale-stage-info strong{font-size:17px;color:var(--accent)}
+.scale-stage-info p{font-size:13px;color:#d3ded0;margin-top:4px}
+.study-neck .scale-shared{outline:2px dashed #e7b678;outline-offset:2px}
+.study-neck .scale-shared.pent-current{outline:3px solid #f8f0df}
+.scale-join-key{display:flex;align-items:center;gap:8px}
+.scale-join-key span{border:2px dashed var(--accent);width:15px;height:15px;border-radius:50%;flex:none}
+.scale-string-select{margin:12px 0}.scale-string-select select{max-width:100%}
+.scale-next{width:100%;margin-top:10px}
+@media(max-width:400px){.scale-formula .pent-degree strong{font-size:13px}.scale-formula .pent-degree small{font-size:9px}.scale-formula .pent-degree span:not(.pent-spacing){font-size:11px}.scale-formula .pent-sequence{gap:3px}}
