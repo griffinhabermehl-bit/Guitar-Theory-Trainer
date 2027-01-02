@@ -510,3 +510,41 @@ body:has(.view-onboarding) header{display:none}
 body:has(.view-onboarding) .onboarding{min-height:calc(100dvh - 100px)}
 @media(min-width:960px){body:has(.view-placement,.view-quiz) .shell{margin-inline:auto;max-width:1100px}body:has(.view-placement,.view-quiz) header .brand{display:flex}body:has(.view-placement,.view-quiz) header{justify-content:space-between}}
 .home-title h1{overflow-wrap:anywhere}
+
+/* Interactive learning and evidence (v2.1). */
+.mini-entry{display:grid;gap:12px;border-color:#756347;background:#2b2d26}
+.mini-entry p,.mini-teach p{color:var(--muted);font-size:14px;margin:5px 0}
+.mini-teach{border-left:4px solid var(--accent);padding:15px}
+.mini-teach>span{font-size:12px;color:var(--accent);font-weight:750;text-transform:uppercase;letter-spacing:1.2px}
+.mini-teach h2{margin-top:6px;font-size:20px}
+.mini-teach details{margin-top:9px;color:var(--accent);font-size:14px}
+.feedback-rule{margin-top:10px;border-top:1px solid currentColor;padding-top:10px;font-size:13px}
+.daily-quests{margin:14px 0}
+.quest-row{display:grid;grid-template-columns:25px minmax(0,1fr) auto auto;align-items:center;gap:9px;padding:14px 0;border-bottom:1px solid var(--border)}
+.quest-row:last-child{border-bottom:0;padding-bottom:0}
+.quest-row h3{font-size:14px;margin-bottom:7px}
+.quest-row>span:not(.quest-check){font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.quest-check{display:grid;place-items:center;border:1px solid var(--border);width:25px;height:25px;border-radius:50%;color:var(--muted)}
+.quest-check.quest-done{background:#294537;color:var(--green);border-color:var(--green)}
+.quest-action{min-height:44px;padding:5px 8px!important;margin:0!important}
+.quest-complete{font-size:14px;color:var(--green);margin-top:12px}
+.heat-grid{display:grid;grid-template-columns:18px repeat(var(--heat-cols),minmax(0,1fr));gap:4px;margin:16px 0;align-items:center}
+.heat-grid>span{text-align:center;font-size:12px;color:var(--muted)}
+.heat-grid>button{padding:0;min-height:40px;font-size:10px;font-weight:700;border-radius:6px;border:1px solid #ffffff20}
+.heat-new{background:#303638;color:#aeb5b2}
+.heat-sampling{background:#44403a;color:#e6c99f}
+.heat-weak{background:#593b36;color:#ffd4c9}
+.heat-learning{background:#57492e;color:#ffe2a0}
+.heat-strong{background:#315443;color:#d0f6dd}
+.heat-grid .heat-active{outline:2px solid var(--accent);outline-offset:1px}
+.heat-legend{display:flex;gap:5px;flex-wrap:wrap;margin:10px 0}
+.heat-legend span{padding:4px 7px;border-radius:5px;font-size:11px}
+.mastery-grid{display:grid;gap:12px}
+.mastery-unit{margin:0}
+.mastery-unit .secondary{width:100%;margin-top:12px}
+.ear-card .primary{margin:12px 0}
+.view-heatmap,.view-mastery{max-width:850px;margin:0 auto}
+.checkpoint-note{margin:8px 0}
+@media(min-width:700px){.mini-entry{grid-template-columns:minmax(0,1fr) minmax(180px,240px);align-items:center}.mastery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.heat-grid>button{min-height:46px;font-size:13px}}
+@media(min-width:960px){.view-learn>.daily-quests{grid-column:1/-1;margin:0}}
+@media(max-width:360px){.heat-grid{gap:3px}.heat-grid>button{min-height:34px;font-size:9px}.quest-row{gap:5px}}
