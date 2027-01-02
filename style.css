@@ -930,3 +930,53 @@ body:not(.ceremony-active) header{margin-bottom:20px}
 .improv-controls{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
 .improv-controls button{margin:0;min-width:0;padding-inline:7px}
 @media(min-width:700px){.improv-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}.improv-settings{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* 3.3: a single daily entry point, progressive disclosure, larger controls. */
+.today-home .today-practice{padding:18px;display:grid;gap:10px}
+.today-home .today-practice .secondary{width:100%;margin:0}
+.today-home .today-journey{padding:14px 16px}
+.today-journey summary span{margin-left:auto;color:var(--muted);font-size:12px;font-weight:normal}
+.today-journey .path-card{margin-top:12px;padding:0;border:0;box-shadow:none}
+.today-tools{display:grid;gap:9px}
+.today-home .today-extra>.card{margin-top:10px}
+.today-home .home-side>.unit{min-height:66px}
+.practice-review{display:flex;flex-direction:column;gap:8px;justify-content:center}
+.practice-review .secondary{margin-top:auto}
+.quiz-not-sure{width:100%;min-height:44px;margin:2px 0 0}
+.quiz-hint summary{min-height:32px;display:flex;align-items:center}
+.improv-settings select,.formula-lab select{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface,#232b27);color:var(--text,#f5efe5);font-size:16px}
+.formula-lab .controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.formula-lab .controls label{min-width:0}
+.formula-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}
+.formula-compare>section{min-width:0;background:rgba(255,255,255,.025);border:1px solid var(--border);border-radius:14px;padding:12px}
+.formula-compare h2{font-size:20px;margin:0 0 10px}
+.formula-tones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;min-height:58px}
+.formula-tone{border:1px solid var(--border);border-radius:8px;padding:5px 2px;text-align:center;display:grid;gap:3px}
+.formula-tone small{color:var(--muted);font-size:12px}
+.formula-tone b{font-size:16px}
+.formula-tone.formula-changed{background:rgba(234,184,123,.13);border-color:var(--accent)}
+.formula-tone.formula-changed b{color:var(--accent)}
+.formula-explain{background:rgba(234,184,123,.08);border-radius:12px;padding:14px;margin:12px 0 16px}
+.formula-explain strong{color:var(--accent)}
+.formula-explain p{margin:8px 0 0}
+.formula-lab .chord-visual{padding:0;max-width:100%;margin:8px auto}
+.formula-compare .chord-caption{font-size:10px}
+@media(max-width:699px){
+ .today-home .home-learning,.today-home .home-side{display:contents}
+ .today-home .learning-focus{order:0}
+ .today-home .today-practice{order:1}
+ .today-home .home-side>.unit{order:2}
+ .today-home .today-journey{order:3}
+ .today-home .today-tools{order:4}
+ .today-home [data-refresher]{order:5}
+ .today-home .today-extra{order:6}
+ .formula-lab .controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .formula-compare{gap:7px}
+ .formula-compare>section{padding:7px}
+ .formula-compare h2{font-size:16px}
+ .formula-tone b{font-size:13px}
+ .formula-compare .chord-grid{grid-template-columns:15px repeat(6,minmax(0,1fr))}
+ .formula-compare .chord-dot{width:17px;height:17px;font-size:9px}
+ .formula-compare .chord-caption{flex-wrap:wrap}
+}
+@media(max-width:390px){.formula-compare{grid-template-columns:1fr}.formula-compare .chord-dot{width:23px;height:23px;font-size:12px}.formula-compare .chord-grid{grid-template-columns:20px repeat(6,minmax(0,1fr))}}
