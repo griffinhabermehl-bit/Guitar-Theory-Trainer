@@ -29,6 +29,7 @@ function studyQuizIntro(q){
 }
 function studyFeedback(q,answered,ok){if(!answered)return session.kind==='ear'?'Play the two notes, then choose the interval.':'Choose an answer to continue.';if(session.kind==='checkpoint')return '<b>Answer recorded.</b> Explanations unlock at the end.';return '<b>'+(ok?'Correct!':'Not quite.')+'</b>'+safe(q.explain)+(!ok&&q.skill&&microIdea(q.skill)?'<div class="feedback-rule"><b>Remember</b> '+safe(microIdea(q.skill))+'</div>':'')}
 function finishStudySession(){
+ if(['micro','lesson'].includes(session.kind)&&session.log.length===session.total&&recordCompletedLesson(session.id))save();
  if(session.kind==='checkpoint'&&session.log.length===12){const st=studyData();let old=st.checkpoints[session.id];st.checkpoints[session.id]={date:today(),score:session.score,best:Math.max(session.score,old?.best||0)};syncRewards();save()}
  if(session.kind==='micro'&&session.log.length===3&&session.log[0].ok){let [u,i]=session.id.split(':');saveLessonAnswer(u,Number(i),session.log[0].q.correct)}
 }

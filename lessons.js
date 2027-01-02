@@ -233,7 +233,7 @@ function readCount(id){
  return items.filter((c,i)=>answers[i]===c.a).length;
 }
 function saveLessonAnswer(id,i,value){
- P.lessonAnswers ||= {}; P.lessonAnswers[id] ||= {}; P.lessonAnswers[id][i]=value; syncRewards();save();
+ P.lessonAnswers ||= {}; P.lessonAnswers[id] ||= {}; P.lessonAnswers[id][i]=value; const check=id==='intervals'?INTERVAL_CHECKS[i]:LESSONS[id]?.[i]?.check;if(check&&value===check.a)recordCompletedLesson(id+':'+i);syncRewards();save();
 }
 function rememberLesson(id,i){P.lessonPositions ||= {};P.lessonPositions[id]=i;save()}
 function startGuided(id){
