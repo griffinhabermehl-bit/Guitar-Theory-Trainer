@@ -11,7 +11,7 @@ const MICRO_IDEAS={
 };
 function microIdea(key){let [u,i]=key.split(':');return MICRO_IDEAS[u][Number(i)]}
 function microCheck(key){let [u,i]=key.split(':'),c=u==='intervals'?INTERVAL_CHECKS[Number(i)]:LESSONS[u][Number(i)].check;return mc(key,c.q,c.a,c.opts,c.why)}
-function lessonAction(key){return '<div class="card mini-entry"><div><h2>Learn by doing</h2><p>3 short questions with hints and worked feedback.</p></div><button class="primary" data-micro="'+safe(key)+'">Start interactive lesson</button>'+labLink(skillUnit(key))+'</div>'}
+function lessonAction(key){return '<div class="card mini-entry"><div><h2>Quick knowledge check</h2><p>3 short questions with worked feedback.</p></div><button class="primary" data-micro="'+safe(key)+'">Try 3 questions</button>'+((skillUnit(key)==='chords'||key==='intervals:3')?'<button class="secondary" data-page="formula">Open chord workshop</button>':'')+((skillUnit(key)==='scales'||skillUnit(key)==='harmony'||skillUnit(key)==='triads')?'<button class="secondary" data-page="improv">Apply it over chord changes</button>':'')+labLink(skillUnit(key))+'</div>'}
 function makeQueue(keys,micro=false){const used=new Set();return keys.map((key,i)=>{let q;for(let j=0;j<80;j++){q=micro&&i===0?microCheck(key):lessonQuestion(key);if(!used.has(q.id))break}used.add(q.id);return q})}
 function beginStudySession(kind,id){
  stopEar();stopSpeedTimer();
@@ -27,7 +27,7 @@ function studyQuizIntro(q){
  if(session.kind==='checkpoint')return '<p class="board-caption checkpoint-note">12 questions · No hints or answer reveal until the end.</p>';
  return '';
 }
-function studyFeedback(q,answered,ok){if(!answered)return session.kind==='ear'?'Play the two notes, then choose the interval.':'Choose an answer to continue.';if(session.kind==='checkpoint')return '<b>Answer recorded.</b> Explanations unlock at the end.';return '<b>'+(ok?'Correct!':'Not quite.')+'</b>'+safe(q.explain)+(!ok&&q.skill&&microIdea(q.skill)?'<div class="feedback-rule"><b>Remember</b> '+safe(microIdea(q.skill))+'</div>':'')}
+function studyFeedback(q,answered,ok){if(!answered)return session.kind==='ear'?'Play the two notes, then choose the interval.':'Choose an answer to continue.';if(session.kind==='checkpoint')return '<b>Answer recorded.</b> Explanations unlock at the end.';return '<b>'+(ok?'Correct!':session.selected==='Not sure yet'?'Let’s work it out.':'Not quite.')+'</b>'+safe(q.explain)+(!ok&&q.skill&&microIdea(q.skill)?'<div class="feedback-rule"><b>Remember</b> '+safe(microIdea(q.skill))+'</div>':'')}
 function finishStudySession(){
  if(['micro','lesson'].includes(session.kind)&&session.log.length===session.total&&recordCompletedLesson(session.id))save();
  if(session.kind==='checkpoint'&&session.log.length===12){const st=studyData();let old=st.checkpoints[session.id];st.checkpoints[session.id]={date:today(),score:session.score,best:Math.max(session.score,old?.best||0)};syncRewards();save()}
@@ -113,3 +113,8 @@ function renderMastery(){app.innerHTML='<button class="back" data-page="progress
 function questMarkup(){let r=questDay(),goal=dailyGoal(),items=[['Complete daily practice',Math.min(P.days[today()]||0,goal),goal,'daily'],['Get 5 interval answers correct',Math.min(r.intervals,5),5,'interval'],r.third==='review'?['Correct a previous mistake',Number(r.reviewed),1,'review']:['Practice two different topics',Math.min(r.topics.length,2),2,'variety']],done=items.filter(x=>x[1]>=x[2]).length;
  return '<section class="card daily-quests"><div class="habit-row"><h2>Daily quests</h2><span class="habit-accent">'+done+'/3</span></div>'+items.map(([title,n,m,action])=>'<div class="quest-row"><span class="quest-check '+(n>=m?'quest-done':'')+'">'+(n>=m?'✓':'·')+'</span><div><h3>'+safe(title)+'</h3><div class="meter"><i style="width:'+(n/m*100)+'%"></i></div></div><span>'+n+'/'+m+'</span>'+(n<m?'<button class="text-action quest-action" data-quest="'+action+'">Go</button>':'')+'</div>').join('')+(done===3?'<p class="quest-complete" role="status">All quests complete today!</p>':'')+'</section>'}
 function studyClick(b){if(b.dataset.micro){beginStudySession('micro',b.dataset.micro);return true}if(b.dataset.checkpoint){beginStudySession('checkpoint',b.dataset.checkpoint);return true}if(b.dataset.heatType&&HEAT_TYPES.includes(b.dataset.heatType)){heatType=b.dataset.heatType;heatFret=null;render();return true}if(b.dataset.heatFret){heatFret=b.dataset.heatFret.split(',').map(Number);render();return true}if(b.hasAttribute('data-heat-practice')){if(heatType==='intervals')nav('trainer');else begin('unit',heatType==='notes'?'notes':'chords');return true}if(b.hasAttribute('data-ear-play')){playEar();return true}if(b.dataset.quest){if(b.dataset.quest==='interval')begin('unit','intervals');else if(b.dataset.quest==='review'&&Object.keys(P.review).length)begin('review');else if(b.dataset.quest==='variety')begin('unit',UNITS.find(u=>!questDay().topics.includes(u.id))?.id||'notes');else begin('daily');return true}return false}
+
+function quizHintMarkup(q,answered){
+ if(answered||q.ear||['checkpoint','speed'].includes(session.kind)||!q.skill||q.unit==='intervals')return '';
+ const idea=microIdea(q.skill);return idea?'<details class="card quiz-hint"><summary>Need a hint?</summary><p>'+safe(idea)+'</p></details>':'';
+}
