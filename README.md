@@ -71,3 +71,7 @@ Fretboard Lab is for guitarists who already know a few chords and want to unders
 - Tap an earned case three times to collect it. Claims are saved once, and unopened rewards carry forward across days and months.
 - The personal weekly rank ladder runs Monday–Sunday. Copper, Silver, Gold, Emerald, Sapphire and Ebony use progressively higher weekly correct-answer targets (10 to 60). Promotion occurs at the next weekly rollover, with no demotion or lesson restrictions.
 - Rank and quest records remain local and are included in validated backups. Online league opponents and leaderboards are not enabled.
+
+### Version 2.3.1 — Personal guitar gift messages
+
+The Guitar gift share option uses the last completed lesson or lesson quiz, saved across app restarts, in a personal text message without stats or an automatically attached link. Existing achievement and challenge sharing options are unchanged.
