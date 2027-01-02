@@ -105,14 +105,19 @@ function recommendedSkill(){
  if(weak.length)return {key:weak[0],why:'Recent practice suggests this concept needs another pass.'};
  const gaps=P.placement?PLACEMENT_KEYS.filter(k=>!P.placement.answers[k]&&!studiedSkill(k)):[];
  if(gaps.length)return {key:gaps[0],why:'Your skill assessment identified this as a useful next concept.'};
- const key=keys.find(k=>!studiedSkill(k)&&!(P.placement?.answers[k]&&skillRecord(k).n===0));
+ const p=profile(),eligible=keys.filter(k=>!studiedSkill(k)&&!(P.placement?.answers[k]&&skillRecord(k).n===0));
+ if(!P.placement&&p.interests.length&&p.experience!=='Just started'){
+  const preferred=eligible.find(k=>p.interests.some(i=>INTEREST_UNITS[i].includes(skillUnit(k))));
+  if(preferred)return {key:preferred,why:'Based on the topics you want to improve.'};
+ }
+ const key=eligible[0];
  if(key)return {key,why:'Build breadth with a concept you have not yet practiced consistently.'};
  return {key:keys[0],why:'Your recent recall is strong. Review to keep it fresh.'};
 }
 function recommendationCard(){
  const r=recommendedSkill(),u=UNITS.find(u=>u.id===skillUnit(r.key)),hasHistory=P.attempts>0||P.placement||Object.keys(P.lessonAnswers||{}).length;
- if(!hasHistory)return '<section class="hero learning-focus"><div class="focus-heading"><div><h2>Find your starting point</h2><p>16 questions to find the right lessons for you.</p></div><span class="focus-icon">'+uiIcon('practice')+'</span></div><button class="primary" data-page="placement-intro">Take skill assessment</button><button class="text-action" data-unit="notes">Or explore the first topic</button></section>';
- return '<section class="hero learning-focus"><div class="focus-heading"><div><div class="focus-label">RECOMMENDED LESSON</div><h2>'+safe(skillTitle(r.key))+'</h2><p>'+safe(u.title)+'</p></div><span class="focus-icon">'+uiIcon(u.id)+'</span></div><div class="focus-progress"><div class="meter"><i style="width:'+readCount(u.id)*25+'%"></i></div><span>'+readCount(u.id)+' / 4 checks</span></div><button class="primary" data-micro="'+safe(r.key)+'">Continue learning</button><button class="text-action" data-resume-lesson="'+safe(r.key)+'">Read the full lesson</button></section>';
+ const label=hasHistory?'Continue learning':'Start learning';
+ return '<section class="hero learning-focus"><div class="focus-heading"><div><div class="focus-label">RECOMMENDED LESSON</div><h2>'+safe(skillTitle(r.key))+'</h2><p>'+safe(u.title)+' · about 3–5 minutes</p></div><span class="focus-icon">'+uiIcon(u.id)+'</span></div><div class="focus-progress"><div class="meter"><i style="width:'+readCount(u.id)*25+'%"></i></div><span>'+readCount(u.id)+' / 4 lessons</span></div><p class="board-caption">'+safe(r.why)+'</p><button class="primary" data-resume-lesson="'+safe(r.key)+'">'+label+'</button>'+(hasHistory?'<button class="text-action" data-micro="'+safe(r.key)+'">Try a quick check instead</button>':'<button class="text-action" data-page="placement-intro">Take skill assessment</button>')+'</section>';
 }
 function placementIntro(){
  app.innerHTML='<button class="back" data-page="learn">‹ Learn</button>'+header('Find your starting point','A quick check for people who already play a little guitar.','Skill assessment')+'<div class="card"><h2>16 multiple-choice questions</h2><p>Two from each theory unit. Choose “Not sure yet” instead of guessing. No time limit or guitar needed.</p><p class="board-caption">This is a starting-point recommendation, not an official skill level. It will not change your practice accuracy, streak, reviews or lesson completion.</p><div class="stack"><button class="primary" data-placement-start>Start skill assessment</button><button class="secondary" data-page="learn">Skip for now</button></div></div>';
