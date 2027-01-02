@@ -83,3 +83,8 @@ Ten unique illustrated marks distinguish the lab exercises, with matching detail
 ### Version 2.3.3 — Full-screen reward ceremony
 
 All trophy, daily-quest and monthly-milestone cases now use a full-screen five-tap reveal. Each tap increases the visual intensity; only the fifth tap collects the deterministic reward. Closing early preserves the unopened case. Reduced-motion settings disable animations.
+
+### Version 3.0.0 — Interface redesign
+- Responsive Vintage Acoustic shell, accessible navigation icons, open learning path and clearer labels.
+- Daily 5, saved questions, favorites, and the ten latest completed sessions are local-first and included in backups.
+- Opt-in sound and vibration feedback (device support varies); level and streak milestone celebrations. No cloud sync or friend challenges.

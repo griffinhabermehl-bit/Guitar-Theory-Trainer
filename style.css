@@ -740,3 +740,137 @@ body.ceremony-active .shell>header,body.ceremony-active #nav{display:none!import
 @media(prefers-reduced-motion:reduce){.chest-ceremony *,.chest-ceremony{animation:none!important;transition:none!important}}
 /* Keep the document at full viewport height even when the ceremony is fixed. */
 body.ceremony-active,body.ceremony-active .shell{min-height:100vh;min-height:100dvh}
+
+/* 3.0 — Vintage Acoustic: a consistent app shell, clear actions and study library. */
+:root{--bg:#171d1a;--panel:#222a25;--border:#364039;--text:#f5efe3;--muted:#b5bfb4;--accent:#e7b678}
+body:not(.ceremony-active){background:var(--bg)}
+body:not(.ceremony-active) header{margin-bottom:20px}
+#nav{background:#1b241e;border-color:var(--border)}
+#nav .nav-inner button{color:#b0bcb1}
+#nav .nav-inner button.active{color:var(--accent);background:#354339}
+.nav-glyph svg,.unit-icon svg,.roadmap-marker svg,.save-action svg,.screen-heading button svg{width:24px;height:24px;display:block;flex:none}
+#nav .nav-glyph{display:grid;place-items:center;margin:0 auto 4px}
+.unit-icon,.roadmap-marker{background:#344238;color:#e7b678}
+.roadmap-marker.finished{background:#345742;color:#c2ebca}
+.card,.unit{border-radius:16px;border-color:var(--border)}
+.primary,.secondary,.choice{transition:background .16s,border-color .16s,transform .12s}
+.primary:active:not(:disabled),.secondary:active:not(:disabled),.unit:active:not(:disabled){transform:translateY(1px)}
+.primary:hover:not(:disabled){background:#f1c88f}
+.secondary{border-color:#526155}
+.choice{background:#28352e;border-color:#45574a}
+.choice.correct{background:#294e38;border-color:#8ed9a5}
+.choice.wrong{background:#593332;border-color:#e98a81}
+.home-title{margin:4px 0 22px}
+.home-title h1{font-size:clamp(32px,5vw,44px);letter-spacing:-1.5px}
+.home-title p{color:var(--muted);font-size:14px;margin-top:6px}
+.home-main{display:grid;gap:18px;min-width:0}
+.home-learning,.home-side{display:grid;gap:12px;min-width:0;align-content:start}
+.home-main .card,.home-main .hero,.home-main .unit{margin:0}
+.home-main .learning-focus,.daily-five{background:linear-gradient(145deg,#35483a,#29382f 85%);border:1px solid #53634c;border-radius:22px;padding:23px}
+.focus-heading{display:flex;align-items:flex-start;gap:14px;justify-content:space-between}
+.focus-heading>div{min-width:0}
+.focus-label{font-size:11px;font-weight:800;color:#e7b678;letter-spacing:.08em;margin-bottom:7px}
+.focus-heading h2{font-size:clamp(24px,4vw,32px);line-height:1.12;letter-spacing:-.9px}
+.focus-heading p{font-size:14px;color:#d0dacd;margin:7px 0 14px}
+.focus-icon{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:#435745;color:#efd09c;flex:none;border:1px solid #69785c}
+.focus-icon svg{width:32px;height:32px}
+.focus-progress{display:flex;align-items:center;gap:10px;margin:4px 0 18px}
+.focus-progress .meter{flex:1;height:7px;background:#546452}
+.focus-progress .meter i{background:var(--accent)}
+.focus-progress>span{color:#d4dfd2;font-size:12px;white-space:nowrap}
+.home-main .learning-focus .text-action{margin:5px auto -3px;min-height:38px}
+.home-section-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0 0}
+.home-section-head h2{font-size:21px}
+.home-section-head span{font-size:12px;color:var(--muted)}
+.path-card{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:6px 12px}
+.path-card .roadmap{display:grid;gap:0;padding:0;margin:0}
+.path-card .roadmap-node{border:0;border-bottom:1px solid var(--border);border-radius:0;background:transparent;min-height:78px;padding:13px 8px;gap:12px;box-shadow:none}
+.path-card .roadmap-node:last-child{border-bottom:0}
+.path-card .roadmap-node.roadmap-next{background:#314238;border:1px solid #5e715c;border-radius:12px;margin:4px 0}
+.path-card .roadmap-node:before,.path-card .roadmap-node:after{display:none}
+.path-card .roadmap-marker{width:44px;height:44px;border-radius:12px;border:0}
+.path-card .roadmap-info{min-width:0}
+.path-card .roadmap-info b{font-size:15px;line-height:1.2}
+.path-card .roadmap-info small{font-size:12px;line-height:1.35;color:var(--muted)}
+.roadmap-meta{display:flex;align-items:center;gap:8px;width:100%;margin-top:5px}
+.roadmap-meta>.meter{flex:1;height:4px}
+.roadmap-meta small{white-space:nowrap}
+.home-side .daily-chests{padding:17px}
+.home-side .daily-chest-row h3{font-size:14px}
+.home-side .detail-panel>.card{margin-top:12px}
+.home-side .reward-summary .reward-rank{gap:9px}
+.home-side .reward-summary .rank-emblem{width:37px;height:37px}
+.home-side .reward-summary .reward-rank h2{font-size:17px}
+.home-side .reward-summary .reward-rank button{padding-inline:9px;font-size:13px}
+.home-side .habit-goal .board-caption{font-size:13px}
+.practice-lead{display:grid;gap:12px;grid-column:1/-1}
+.practice-lead>.hero{margin:0}
+.practice-lead .personal-plan{padding:22px}
+.practice-lead .personal-plan p{font-size:14px;margin:7px 0 12px}
+.practice-lead .personal-plan .text-action{display:none}
+.practice-shortcuts .unit{margin:0;min-height:78px}
+.practice-shortcuts{display:grid;gap:10px;margin-bottom:14px}
+.view-practice>.section-title{grid-column:1/-1}
+.view-practice>.intro,.view-explore>.intro,.view-progress>.intro{margin-top:8px}
+.reward-links .unit{margin:10px 0 0;min-height:70px}
+.screen-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;grid-column:1/-1}
+.screen-heading button,.save-action{display:flex;align-items:center;justify-content:center;gap:8px}
+.screen-heading button svg,.save-action svg{width:18px;height:18px}
+.save-action{margin:12px 0;max-width:100%;color:var(--muted);font-size:13px}
+.save-action[aria-pressed=true]{color:var(--accent);border-color:#aa905f;background:#3b3a2a}
+.save-action[aria-pressed=true] svg{fill:#e7b67855}
+.saved-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.saved-row>div,.saved-row .favorite-open{min-width:0;flex:1}
+.saved-row h3{overflow-wrap:anywhere}
+.saved-row .secondary{font-size:12px;padding-inline:10px;flex:none}
+.favorite-open{display:flex;align-items:center;gap:10px;background:none;text-align:left;padding:0;color:var(--text)}
+.favorite-open small{display:block;color:var(--muted);font-size:12px}
+.history-row strong{color:var(--accent);font-size:16px;white-space:nowrap}
+.empty-state{display:grid;gap:10px;text-align:center;justify-items:center;padding:32px 18px}
+.empty-state>svg{width:48px;height:48px;color:var(--accent);margin-bottom:5px}
+.empty-state>p{font-size:14px;color:var(--muted)}
+.empty-state>.primary{margin-top:10px}
+.view-progress .release-label{grid-column:1/-1;text-align:center;margin-top:12px}
+@media(max-width:959px){
+ .home-main{display:flex;flex-direction:column;gap:12px}
+ .home-learning,.home-side{display:contents}
+ .home-main .learning-focus{order:0}
+ .home-main .habit-goal{order:1}
+ .home-main .daily-chests{order:2}
+ .home-main .home-section-head{order:3}
+ .home-main .path-card{order:4}
+ .home-main .lab-home{order:5}
+ .home-main [data-refresher]{order:6}
+ .home-main .home-side>.detail-panel{order:7}
+ .home-main .reward-summary{order:8}
+ #nav .nav-inner button{min-height:52px}
+}
+@media(min-width:960px){
+ .view-learn{display:block;max-width:1200px;margin:auto}
+ .home-main{grid-template-columns:minmax(0,1.4fr) minmax(280px,1fr);gap:22px;align-items:start}
+ .home-title{margin-bottom:24px}
+ .home-main .learning-focus{padding:25px}
+ #nav .nav-inner button .nav-glyph{margin:0;display:grid;place-items:center}
+ .practice-lead{grid-template-columns:1fr 1fr}
+ .practice-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .view-explore .screen-heading{grid-column:1/-1}
+ .view-progress .reward-links{grid-column:1/-1}
+}
+@media(max-width:370px){.focus-icon{width:46px;height:46px}.focus-icon svg{width:26px;height:26px}.home-main .learning-focus,.daily-five{padding:17px}.saved-row{padding:12px;gap:8px}.path-card .roadmap-node{gap:8px}.path-card .roadmap-marker{width:36px;height:36px}}
+@media(prefers-reduced-motion:reduce){.primary,.secondary,.choice,.unit{transition:none!important;transform:none!important}}
+.home-title{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.browse-lessons{display:flex;align-items:center;justify-content:center;gap:7px;flex:none;padding:8px 10px;font-size:12px;color:var(--accent)}
+.browse-lessons svg{width:18px;height:18px}
+.quest-go{background:transparent;color:var(--accent);font-weight:700;font-size:12px;padding:5px 0;min-height:34px;text-align:left}
+.view-learn .daily-chest-row{padding-block:12px}
+.view-curriculum{max-width:760px;margin-inline:auto}
+.feedback-options{display:grid;gap:8px;margin:12px 0}
+.feedback-options button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:#3c422e}
+.level-celebration{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:radial-gradient(ellipse at center,#455241,#17241c 72%);padding:calc(25px + env(safe-area-inset-top)) 24px calc(25px + env(safe-area-inset-bottom));text-align:center}
+.level-celebration h1{font-size:clamp(34px,9vw,58px);color:#f5efe3}
+.level-celebration p{font-size:18px;color:#d7dfd1}
+.level-celebration .primary{max-width:360px;margin-top:20px}
+.celebration-medal{width:150px;height:150px;display:grid;place-items:center;border-radius:50%;border:6px double #f5d7a0;background:radial-gradient(circle at 30% 20%,#ffe6b5,#b98a4e);color:#4c351c;box-shadow:0 0 60px #e7b67860;animation:ceremony-jump .5s ease-out}
+.celebration-medal svg{width:76px;height:76px}
+@media(max-width:370px){.browse-lessons{padding:8px;font-size:11px}.home-title h1{font-size:27px}}
+@media(prefers-reduced-motion:reduce){.celebration-medal{animation:none}}
