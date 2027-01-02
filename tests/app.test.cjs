@@ -193,7 +193,7 @@ customQuiz.format='mc';customQuiz.difficulty='standard';
 for(const topic of ['mixed','notes','intervals','chords']){speedSettings.topic=topic;begin('speed');assert(session.deadline>Date.now());answerCurrent();advance();answerCurrent();finishSpeed();assert.equal(page,'result');assert.equal(session.total,2);assert.equal(session.score,2);assert(validBackup(P))}
 begin('speed');session.deadline=Date.now()-100;submit(session.q.correct);assert.equal(page,'result');assert.equal(session.total,0);assert(app.innerHTML.includes('No answers submitted'));
 let dailyMissed=lessonQuestion('chords:0');mark(dailyMissed,false);begin('daily');for(let i=0;i<8;i++){answerCurrent();advance()}assert.equal(session.q.id,dailyMissed.id);answerCurrent();advance();answerCurrent();advance();assert.equal(session.score,10);
-nav('progress');assert(app.innerHTML.includes('Version 2.3.1'));assert(app.innerHTML.includes('<summary>Skills</summary>'));
+nav('progress');assert(app.innerHTML.includes('Version 2.3.2'));assert(app.innerHTML.includes('<summary>Skills</summary>'));
 console.log('PASS: 288 triad combinations, CAGED explorer, chord-building for every key and quality, mixed custom quizzes, speed expiration and daily mistake integration.');
 console.log('PASS: storage failure status, deep backup validation, diatonic spelling, question review with retry, and progress page v2.');
 // Section 5: diagnostic is entirely separate from scored practice.
@@ -212,7 +212,7 @@ assert(!validBackup({...P,placement:{version:1,date:today(),answers:{'notes:2':f
 assert(!validBackup({...P,placement:{...P.placement,date:'2027-02-30'}}));
 nav('learn');assert(app.innerHTML.includes('Recommended next'));assert(app.innerHTML.includes('Open chord refresher'));
 for(const [name,root,type,frets] of OPEN_REFRESHER){const tones=[...new Set(frets.flatMap((f,i)=>f>=0?[mod(noteAt(i,f)-root)]:[]))].sort((a,b)=>a-b);assert.deepEqual(tones,CHORDS[type],name)}
-nav('progress');assert(app.innerHTML.includes('View placement results'));assert(app.innerHTML.includes('Version 2.3.1'));
+nav('progress');assert(app.innerHTML.includes('View placement results'));assert(app.innerHTML.includes('Version 2.3.2'));
 console.log('PASS: 1,920 applied questions, all 16 placement concepts, skip/retake, separate diagnostic records, adaptive recommendations, and eight open chord diagrams.');
 
 `,context);
@@ -303,9 +303,9 @@ const appRecRead=freshApp({'fretboard-lab-v2':'new-corrupt','fretboard-lab-v2-re
 const pageHtml=require('fs').readFileSync('index.html','utf8');
 assert.equal((pageHtml.match(/<img class="mark"/g)||[]).length,2,'both brand logos should use the image mark');
 assert(pageHtml.includes('id="storageStatus"'),'storage status element missing');
-assert(pageHtml.includes('app.js?v=r20270101-10')&&pageHtml.includes('style.css?v=r20270101-10'),'assets should carry the release version');
+assert(pageHtml.includes('app.js?v=r20270101-11')&&pageHtml.includes('style.css?v=r20270101-11'),'assets should carry the release version');
 const swSrc=require('fs').readFileSync('sw.js','utf8'),cssSrc=require('fs').readFileSync('style.css','utf8');
-assert(swSrc.includes('20270101-s10r1'),'service worker cache should match this release');
+assert(swSrc.includes('20270101-s11r1'),'service worker cache should match this release');
 for(const token of ['storage-status','review-item','week-bar','skill-row','progress-wide','locate-wrong'])assert(cssSrc.includes(token),'missing style: '+token);
 console.log('PASS: desktop sidebar logo, storage status element, versioned assets and new styles.');
 
@@ -408,7 +408,7 @@ for(const t of GUITAR_TASKS){assert(t.opts.includes(t.a));labId=t.id;labAnswer=t
 assert.equal(rewardData().tasks.length,10);assert.equal(rewardXP(),415);assert.equal(P.attempts,44);
 P.days={};for(let i=2;i<=4;i++)P.days[plusDays(today(),-i)]=1;syncRewards();assert.equal(freezeBalance(),1);assert.equal(freezeDate(),plusDays(today(),-1));assert(useFreeze());assert(!useFreeze());assert.equal(dayStreak(),3);assert.equal(freezeBalance(),0);
 assert(validBackup(P));assert(!validRewards({...P.rewards,opened:['not-a-trophy']}));assert(!validRewards({...P.rewards,tasks:['bogus']}));
-nav('trophies');assert(app.innerHTML.includes('Your trophy case'));nav('guitar-labs');assert(app.innerHTML.includes('Guitar labs'));nav('share-progress');assert(app.innerHTML.includes('Save share card (PNG)'));nav('progress');assert(app.innerHTML.includes('Last 7 days'));assert(app.innerHTML.includes('Version 2.3.1'));
+nav('trophies');assert(app.innerHTML.includes('Your trophy case'));nav('guitar-labs');assert(app.innerHTML.includes('Guitar labs'));nav('share-progress');assert(app.innerHTML.includes('Save share card (PNG)'));nav('progress');assert(app.innerHTML.includes('Last 7 days'));assert(app.innerHTML.includes('Version 2.3.2'));
 `);
 const rewardReload=freshApp({'fretboard-lab-v2':rewardsApp.store.get('fretboard-lab-v2')});
 assert.equal(rewardReload.run('rewardData().opened.length'),1);
@@ -460,3 +460,13 @@ const giftReload=freshApp({'fretboard-lab-v2':giftApp.store.get('fretboard-lab-v
 assert.equal(giftReload.run('rewardData().lastLesson'),'triads:1');
 assert(giftReload.run("shareMessage('gift')").endsWith('chord inversions.'));
 console.log('PASS: personalized gift messages for all 32 lessons, completion order, quiz completion, text-only sharing, preview and backup persistence.');
+
+const iconApp=freshApp();
+iconApp.run(`
+assert.equal(Object.keys(LAB_MARKS).length,10);
+assert.equal(new Set(GUITAR_TASKS.map(t=>LAB_MARKS[t.id].art)).size,10);
+nav('guitar-labs');assert.equal((app.innerHTML.match(/<svg viewBox="0 0 48 48"/g)||[]).length,10);
+for(const t of GUITAR_TASKS){assert(app.innerHTML.includes('data-lab="'+t.id+'">'+labMark(t.id)))}
+labId='pent';labAnswer=null;nav('guitar-lab');assert(app.innerHTML.includes(labMark('pent')));labAnswer=GUITAR_TASKS.find(t=>t.id==='pent').a;assert(completeLab());nav('guitar-labs');assert(app.innerHTML.includes(labMark('pent',true)));assert(app.innerHTML.includes('· Completed'));assert.equal((app.innerHTML.match(/lab-mark-complete/g)||[]).length,1);
+`);
+console.log('PASS: ten distinct lab marks, matching detail pages and retained completion indicators.');
