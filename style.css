@@ -897,3 +897,36 @@ body:not(.ceremony-active) header{margin-bottom:20px}
 .scale-string-select{margin:12px 0}.scale-string-select select{max-width:100%}
 .scale-next{width:100%;margin-top:10px}
 @media(max-width:400px){.scale-formula .pent-degree strong{font-size:13px}.scale-formula .pent-degree small{font-size:9px}.scale-formula .pent-degree span:not(.pent-spacing){font-size:11px}.scale-formula .pent-sequence{gap:3px}}
+
+/* Applied improvisation: preserve the existing Vintage Acoustic palette. */
+.improv-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:18px 0}
+.improv-tabs button{min-height:50px;font-size:14px;padding:9px 8px}
+.improv-card{margin-bottom:18px}
+.improv-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}
+.improv-settings select{width:100%;min-width:0}
+.improv-bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(60px,1fr));gap:6px;margin:16px 0}
+.improv-bars button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px 3px;min-height:58px}
+.improv-bars small,.improv-current small{font-size:11px;letter-spacing:.05em;color:var(--muted)}
+.improv-bars strong{font-size:15px;white-space:nowrap}
+.improv-current{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:14px;margin-top:16px}
+.improv-current h2{font-size:30px;margin:4px 0 8px;color:var(--accent)}
+.improv-current>div:last-child{text-align:right;display:grid;gap:5px}
+.improv-tones,.improv-legend{display:flex;flex-wrap:wrap;gap:10px 13px;align-items:center;margin:12px 0;font-size:12px}
+.improv-tones span,.improv-legend span{display:inline-flex;align-items:center;gap:5px}
+.improv-tones i,.improv-legend i{display:inline-block;width:12px;height:12px;border-radius:50%;flex:none}
+.improv-tones .root,.improv-legend .root{background:var(--accent)}
+.improv-tones .third,.improv-legend .third{background:var(--blue)}
+.improv-tones .fifth,.improv-legend .fifth{background:var(--green)}
+.improv-seventh{background:#c3a2e8!important;color:#191421!important}
+.improv-scale{background:#53605e!important;color:#f0f0e8!important}
+.improv-outside{border:2px dashed #fff1d5!important;box-sizing:border-box}
+.improv-legend .improv-outside{background:transparent}
+.improv-source{background:#edba79!important;color:#241b12!important}
+.improv-destination{background:#83d9b1!important;color:#10291e!important}
+.improv-common{background:#c3a2e8!important;color:#191421!important}
+.improv-instruction{display:grid;gap:5px;padding:14px;border-radius:12px;background:rgba(234,184,123,.08);margin:15px 0}
+.improv-instruction strong{font-size:21px;color:var(--accent)}
+.improv-instruction span{font-size:13px;color:var(--muted)}
+.improv-controls{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
+.improv-controls button{margin:0;min-width:0;padding-inline:7px}
+@media(min-width:700px){.improv-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}.improv-settings{grid-template-columns:repeat(4,minmax(0,1fr))}}
